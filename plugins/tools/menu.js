@@ -42,8 +42,9 @@ function collect() {
 let handler = async (m, { waClient, args = [], command }) => {
     if (!waClient?.user?.id) return m.reply('❌ Bot is not fully connected yet.')
     const prefix = global.prefix || '.'
-    // Buttons must call THIS menu (menu2 / help2 / commands). Plain `menu` belongs to menu1.js.
-    const self = ['menu2', 'help2', 'commands'].includes(String(command || '').toLowerCase()) ? String(command).toLowerCase() : 'menu2'
+    // All menu navigation buttons must call a command that is actually registered.
+    // This handler owns menu/help/commands; there is no menu2 command in this project.
+    const self = ['menu', 'help', 'commands'].includes(String(command || '').toLowerCase()) ? String(command).toLowerCase() : 'menu'
     const categories = collect()
     const names = Object.keys(categories).sort((a, b) => a.localeCompare(b))
     const total = new Set(Object.values(categories).flat()).size
@@ -72,7 +73,7 @@ let handler = async (m, { waClient, args = [], command }) => {
     // ---- .menu <category> ----
     if (wanted) {
         // Strip icons from the category name if they were sent back by the button
-        const cleanWanted = wanted.replace(/[^a-z0-9 &]/g, '').trim()
+        const cleanWanted = wanted.replace(/[^a-z0-9 &]/g, '').replace(/\s+/g, ' ').trim()
         
         const name = names.find(n => n.toLowerCase() === cleanWanted) || names.find(n => n.toLowerCase().startsWith(cleanWanted))
         
@@ -115,7 +116,7 @@ let handler = async (m, { waClient, args = [], command }) => {
                 rows: names.map(name => ({ 
                     title: `${icon(name)} ${name}`, 
                     description: `${categories[name].length} commands`, 
-                    id: `${prefix}${self} ${name}` // This is correct for list buttons
+                    rowId: `${prefix}${self} ${name}`
                 }))
             }]),
             // FIX: We pass the actual command (e.g. '.menu all') as the ID.
