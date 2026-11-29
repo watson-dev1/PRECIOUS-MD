@@ -333,8 +333,17 @@ function extractCommandFromMessage(m) {
             if (inter.nativeFlowResponseMessage) {
                 const flow = inter.nativeFlowResponseMessage
                 if (flow.paramsJson) {
-                    try { const params = JSON.parse(flow.paramsJson); body = params.id || params.buttonId || params.rowId || params.index || '' }
-                    catch { body = flow.name || '' }
+                    try {
+                        const params = JSON.parse(flow.paramsJson)
+                        body = params.id || params.rowId || params.buttonId || params.selectedId ||
+                            params.selectedRowId || params.selectedButtonId || params.button_id ||
+                            params.selected_id || params.index || ''
+                    } catch {
+                        // Some Baileys forks expose the selected command as a plain string.
+                        body = typeof flow.paramsJson === 'string' && flow.paramsJson.startsWith('.')
+                            ? flow.paramsJson
+                            : (flow.name || '')
+                    }
                 } else body = flow.name || ''
                 isButtonResponse = true
             } else if (inter.buttonReply) { body = inter.buttonReply.selectedButtonId || ''; isButtonResponse = true }

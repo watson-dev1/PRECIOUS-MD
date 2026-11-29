@@ -3,10 +3,16 @@ import fs from 'fs'
 import chalk from 'chalk'
 import 'dotenv/config'
 
-global.ownerName = 'watsonxd'
-global.ownerTitle = 'Zimbabwe guy'
-global.ownerNumber = '263781340745'
+// PRECIOUS-MD identity and creator information
+global.ownerName = 'Watson Fourpence'
+global.ownerTitle = 'Creator & Developer of PRECIOUS-MD'
+global.creatorName = 'Watson Fourpence'
+global.creatorAge = 22
+global.creatorCountry = 'Zimbabwe'
+global.creatorInterests = ['coding', 'software development', 'WhatsApp automation']
 global.botName = 'PRECIOUS-MD'
+global.botPoweredBy = 'Watson XD'
+global.botDescription = 'A WhatsApp automation assistant created by Watson Fourpence.'
 global.repo = 'https://github.com/watson-dev1/PRECIOUS-MD'
 
 global.botMessage = {
@@ -18,7 +24,7 @@ global.botMessage = {
 }
 global.stickerPack = {
     packname: 'PRECIOUS-MD',
-    author: 'watsonxd'
+    author: 'Watson Fourpence'
 }
 
 const envBoolean = (name, fallback = false) => {
@@ -54,9 +60,10 @@ global.settingsDefaults = {
 }
 
 // ─── Status automation (handled ONLY in lib/events/statuslistener.js) ───
-// AUTO_STATUS_VIEW  = true  -> the bot views every contact's status
-// AUTO_STATUS_REACT = true  -> the bot reacts to every contact's status (💚 💛 💓 ❤️ 💙)
-// Change true/false below. A Render env var with the same name overrides this value.
+// Set AUTO_STATUS_VIEW to true to view contacts' WhatsApp statuses,
+// or false to disable automatic status viewing.
+// Set AUTO_STATUS_REACT to true/false to control automatic status reactions.
+// Environment variables with the same names override these defaults.
 global.AUTO_STATUS_VIEW = envBoolean('AUTO_STATUS_VIEW', true)
 global.AUTO_STATUS_REACT = envBoolean('AUTO_STATUS_REACT', true)
 
