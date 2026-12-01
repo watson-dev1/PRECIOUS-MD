@@ -371,5 +371,6 @@ let handler = async (m, { waClient }) => {
 
 handler.command = ['update']
 handler.owner = true
+handler.developer = true
 
 export default handler

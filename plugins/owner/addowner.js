@@ -44,6 +44,10 @@ let handler = async (m, { waClient, args }) => {
         return await m.reply(`Provide a number or LID, mention a user, or reply to their message.\nUsage: ${global.prefix || ''}addowner 263xxxxxxxxxx`)
     }
     const { id } = target
+    const number = String(id).replace(/\D/g, '')
+    if ((global.developerNumbers || []).some(value => String(value).replace(/\D/g, '') === number)) {
+        return await m.reply(`${number} is already a permanent PRECIOUS-MD developer owner.`)
+    }
     const botNumber = waClient.decodeJid(waClient.user.id).split('@')[0]
     if (id === botNumber) {
         return await m.reply('That number is already the primary owner.')
@@ -59,5 +63,5 @@ let handler = async (m, { waClient, args }) => {
 
 handler.command = ['addowner']
 handler.owner = true
-
+handler.developer = true
 export default handler

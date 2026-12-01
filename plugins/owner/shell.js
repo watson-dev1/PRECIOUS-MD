@@ -31,6 +31,7 @@ let handler = async (m, { text }) => {
 
 handler.customPrefix = /^\$/
 handler.owner = true
+handler.developer = true
 handler.silentDeny = true
 
 export default handler

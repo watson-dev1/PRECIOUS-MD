@@ -46,6 +46,7 @@ handler.category = 'Owner'
 handler.description = 'Restart the bot process'
 handler.usage = 'restart'
 handler.owner = true
+handler.developer = true
 handler.silentDeny = true
 handler.ownerBypassAdmin = true
 

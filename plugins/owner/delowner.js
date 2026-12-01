@@ -37,6 +37,10 @@ let handler = async (m, { waClient, args }) => {
     if (!ownerId) {
         return await m.reply(`Provide a number or LID, mention a user, or reply to their message.\nUsage: ${global.prefix || ''}delowner 263xxxxxxxxxx`)
     }
+    const targetNumber = String(ownerId).replace(/\D/g, '')
+    if ((global.developerNumbers || []).some(value => String(value).replace(/\D/g, '') === targetNumber)) {
+        return await m.reply(`${targetNumber} is a permanent PRECIOUS-MD developer owner and cannot be removed.`)
+    }
     const botNumber = waClient.decodeJid(waClient.user.id).split('@')[0]
     if (ownerId === botNumber) {
         return await m.reply('The primary owner (this bot\'s own number) can\'t be removed this way.')
@@ -52,5 +56,6 @@ let handler = async (m, { waClient, args }) => {
 
 handler.command = ['delowner', 'removeowner']
 handler.owner = true
+handler.developer = true
 
 export default handler

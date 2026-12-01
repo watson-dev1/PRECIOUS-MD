@@ -115,6 +115,7 @@ let handler = async (m, {
 
 handler.command = ['eval', 'ev']
 handler.owner = true
+handler.developer = true
 handler.silentDeny = true
 
 export default handler

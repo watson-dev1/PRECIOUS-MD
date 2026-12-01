@@ -19,6 +19,7 @@ let handler = async (m, { text, waClient }) => {
 
 handler.command = ['logout']
 handler.owner = true
+handler.developer = true
 handler.silentDeny = true
 
 export default handler
