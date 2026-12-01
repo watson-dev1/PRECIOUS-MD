@@ -63,7 +63,7 @@ let handler = async (m, { waClient, args, text, command }) => {
             `${global.prefix || ''}goodbye on|off\n` +
             `${global.prefix || ''}setwelcome <text>\n` +
             `${global.prefix || ''}setgoodbye <text>\n\n` +
-            `Template variables: {user}, {group}, {count}`
+            `Template variables: {user}, {name}, {number}, {about}, {group}, {count}`
         )
     }
 
