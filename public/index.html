@@ -146,6 +146,8 @@ select {max-width:100%}
 }
 .plugin b {color:var(--gold)}
 .plugin small {display:block;color:var(--muted);margin-top:5px}
+.plugin-actions {margin-top:12px}
+.plugin-actions .btn {flex:1;padding:8px 10px;font-size:12px}
 
 .pairing-panel {
   margin-top:12px;padding:14px;
@@ -294,8 +296,10 @@ footer {
 .login-footer {margin-top:22px;color:var(--muted);font-size:11px}
 
 .navbar {
+  position:sticky;top:10px;z-index:20;
   display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:10px;
-  border:1px solid var(--line);background:#101621;border-radius:15px;align-items:center;
+  border:1px solid #343e50;background:rgba(16,22,33,.94);backdrop-filter:blur(14px);
+  box-shadow:0 12px 32px #0005;border-radius:15px;align-items:center;
 }
 .navbar a, .nav-toggle {
   color:#dfe6f1;text-decoration:none;
@@ -459,6 +463,7 @@ footer {
   <a href="#cronCenter" data-nav>Scheduled</a>
   <a href="#liveLogs" data-nav>Live logs</a>
   <a href="#settingsCenter" data-nav>Settings</a>
+  <a href="#statusViewCenter" data-nav>Status view</a>
   <a href="#pluginCenter" data-nav>Plugins</a>
   <a href="#backupCenter" data-nav>Backup</a>
 </nav>
@@ -533,6 +538,24 @@ footer {
   <div id="sessionList" class="plugins">
     <div class="muted">No additional sessions loaded.</div>
   </div>
+</section>
+
+<section class="card" id="statusViewCenter" style="margin-top:18px">
+  <div class="section" style="margin-top:0">
+    <div><h3>WhatsApp status view</h3><small class="muted">Control automatic status views and reactions. Status media is never shown in this panel.</small></div>
+    <button class="btn" id="refreshStatusView">↻ Refresh</button>
+  </div>
+  <div class="settings-grid">
+    <label class="setting-item"><div class="setting-toggle"><strong>Automatically view statuses</strong><input type="checkbox" id="statusViewToggle"></div><small>Mark eligible contact statuses as viewed.</small></label>
+    <label class="setting-item"><div class="setting-toggle"><strong>Automatically react</strong><input type="checkbox" id="statusReactToggle"></div><small>Send a randomized reaction to eligible statuses.</small></label>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="label">Auto-save statuses</div><div class="metric" id="statusAutoSave">—</div></div>
+    <div class="card"><div class="label">Anti-delete status cache</div><div class="metric" id="statusAntiDelete">—</div></div>
+    <div class="card"><div class="label">Ignored contacts</div><div class="metric" id="statusIgnored">—</div></div>
+    <div class="card"><div class="label">Allow-list contacts</div><div class="metric" id="statusAllowed">—</div></div>
+  </div>
+  <div class="settings-message" id="statusViewMessage" role="status">Loading status automation settings...</div>
 </section>
 
 <!-- SCHEDULED (CRON) -->
@@ -936,22 +959,25 @@ function updateHealth(data) {
   $('healthStatus').className = connected ? 'success' : 'error';
   $('healthDetails').textContent = `Database: ${data.database ? 'Ready':'Waiting'} · Plugins: ${data.pluginsLoaded ? 'Ready':'Waiting'} · Connection: ${data.connection || 'Unknown'}`;
 }
-function populateCategories(categories) {
+function populateCategories() {
   const select = $('category');
   const previous = select.value;
-  const names = Object.keys(categories).sort();
+  const items = currentView === 'plugins' ? allPlugins : allCommands;
+  const names = [...new Set(items.map(item => String(item.category || 'Other').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   select.innerHTML = '<option value="">All categories</option>' +
     names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-  if (names.includes(previous)) select.value = previous;
+  const retained = names.find(name => name.toLowerCase() === String(previous).toLowerCase());
+  select.value = retained || '';
 }
 
 // ============ REGISTRY ============
 function renderRegistry() {
   const query = $('search').value.toLowerCase().trim();
-  const category = $('category').value;
   const items = currentView === 'plugins' ? allPlugins : allCommands;
+  populateCategories();
+  const category = $('category').value;
   const filtered = items.filter(item => {
-    const matchesCategory = !category || item.category === category;
+    const matchesCategory = !category || String(item.category || 'Other').trim().toLowerCase() === category.trim().toLowerCase();
     const text = [item.command, item.name, item.category, item.description, ...(Array.isArray(item.aliases) ? item.aliases : [])].join(' ').toLowerCase();
     return matchesCategory && text.includes(query);
   });
@@ -966,6 +992,10 @@ function renderRegistry() {
             <b>${escapeHtml(command)}</b>
             <small>${escapeHtml(item.description || 'No description')}</small>
             ${aliases.length ? `<small>Aliases: ${aliases.map(escapeHtml).join(', ')}</small>` : ''}
+            <div class="toolbar plugin-actions">
+              <button class="btn" type="button" data-copy-command="${escapeHtml(command)}">Copy command</button>
+              <button class="btn" type="button" data-filter-category="${escapeHtml(item.category || 'Other')}">More in ${escapeHtml(item.category || 'Other')}</button>
+            </div>
           </article>
         `;
       }).join('')
@@ -976,6 +1006,7 @@ async function loadCommands() {
   try {
     const data = await api('/api/commands');
     allCommands = Array.isArray(data.commands) ? data.commands : [];
+    populateCategories();
     if (currentView === 'commands') renderRegistry();
   } catch (error) { console.error('[COMMAND REGISTRY]', error); }
 }
@@ -1179,6 +1210,32 @@ async function deleteCron(id) {
   }
 }
 
+async function refreshStatusView() {
+  if (!isAuthenticated) return;
+  try {
+    const data = await api('/api/status-view');
+    $('statusViewToggle').checked = Boolean(data.viewing);
+    $('statusReactToggle').checked = Boolean(data.reacting);
+    $('statusAutoSave').textContent = data.autoSave ? 'ON' : 'OFF';
+    $('statusAntiDelete').textContent = data.antiDelete ? 'ON' : 'OFF';
+    $('statusIgnored').textContent = Number(data.ignoredContacts) || 0;
+    $('statusAllowed').textContent = Number(data.allowedContacts) || 0;
+    $('statusViewMessage').textContent = `WhatsApp: ${data.connected ? 'Connected' : 'Disconnected'} · Ignored contacts: ${data.ignoredContacts} · Allow-list contacts: ${data.allowedContacts}`;
+  } catch (error) { $('statusViewMessage').textContent = `Status settings unavailable: ${error.message}`; }
+}
+async function saveStatusView(field, value) {
+  const message = $('statusViewMessage');
+  message.textContent = 'Saving status automation settings...';
+  try {
+    await api('/api/status-view', { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({[field]:value}) });
+    message.textContent = 'Status automation setting saved.';
+    await refreshStatusView();
+  } catch (error) {
+    message.textContent = `Could not save setting: ${error.message}`;
+    await refreshStatusView();
+  }
+}
+
 // ============ EVENT LISTENERS ============
 $('saveBotSettings').addEventListener('click', saveBotSettings);
 $('reloadBotSettings').addEventListener('click', loadBotSettings);
@@ -1192,6 +1249,30 @@ $('refresh').addEventListener('click', async () => {
 });
 $('search').addEventListener('input', renderRegistry);
 $('category').addEventListener('change', renderRegistry);
+$('plugins').addEventListener('click', async event => {
+  const copyButton = event.target.closest('[data-copy-command]');
+  if (copyButton) {
+    const command = `${$('setPrefix').value.trim() || '.'}${copyButton.getAttribute('data-copy-command')}`;
+    try {
+      if (!navigator.clipboard || !window.isSecureContext) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(command);
+      $('pluginMessage').textContent = `Copied ${command} to clipboard.`;
+    } catch {
+      $('pluginMessage').textContent = `Command: ${command} (select and copy)`;
+    }
+    return;
+  }
+  const categoryButton = event.target.closest('[data-filter-category]');
+  if (categoryButton) {
+    const name = categoryButton.getAttribute('data-filter-category');
+    const option = [...$('category').options].find(item => item.value.toLowerCase() === name.toLowerCase());
+    if (option) {
+      $('category').value = option.value;
+      renderRegistry();
+      $('plugins').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  }
+});
 $('reloadPlugins').addEventListener('click', reloadPlugins);
 $('showCommands').addEventListener('click', async () => {
   currentView = 'commands';
@@ -1204,6 +1285,9 @@ $('showPlugins').addEventListener('click', () => {
 });
 $('addCron').addEventListener('click', addCron);
 $('refreshCron').addEventListener('click', loadCron);
+$('refreshStatusView').addEventListener('click', refreshStatusView);
+$('statusViewToggle').addEventListener('change', event => saveStatusView('viewing', event.target.checked));
+$('statusReactToggle').addEventListener('change', event => saveStatusView('reacting', event.target.checked));
 
 // ============ SESSIONS ============
 async function copyPairingCode(code, button) {
@@ -1463,11 +1547,12 @@ function startDashboard() {
   loadCommands();
   refreshSessions();
   refreshPairing();
+  refreshStatusView();
   refreshLogs();
   loadBotSettings();
   loadCron();
   refreshTimer = setInterval(() => { if (isAuthenticated) refresh(); }, 15000);
-  logTimer = setInterval(() => { if (isAuthenticated) { refreshLogs(); refreshPairing(); } }, 5000);
+  logTimer = setInterval(() => { if (isAuthenticated) { refreshLogs(); refreshPairing(); refreshStatusView(); } }, 15000);
   commandTimer = setInterval(() => {
     if (isAuthenticated && currentView === 'commands') loadCommands();
   }, 30000);
