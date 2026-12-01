@@ -82,6 +82,10 @@ Leave a variable unset to use its built-in default. To return a setting to its e
 - **Deploy on [Optiklink](https://optiklink.com/)** ***Free***
 - **Deploy on [Heroku](https://dashboard.heroku.com/new?template=https://github.com/watson-dev1/PRECIOUS-MD)** ***Paid***
 - **Deploy on [PRECIOUS-MD Hosting](https://render.com)** ***Free/Paid***
+
+### Vercel dashboard
+Vercel can host the control panel and proxy its API, but the WhatsApp connection must run on a persistent Node.js host. See [VERCEL.md](./VERCEL.md) for setup steps and required `BOT_API_URL` configuration.
+
 ---
 
 ## FOR TERMUX/SSH/UBUNTU
@@ -162,3 +166,7 @@ Anti-link was rewritten: detects bare domains, obfuscated links (`evil[.]com`), 
 **Owner / ops** — `.ratelimit`, `.autobackup`, `.backup`, `.restorebackup`, `.healthalerts`, `.health`, `.cmdstats`, `.settz`, `.levelup`, `.bcgroups`/`.bcprivate` (broadcast with delays). Panel API: `GET /api/command-stats`.
 
 Data is stored in `database/*.json`. The WhatsApp session is never included in backups.
+
+### Developer and temporary owner roles
+
+`config.js` defines the permanent developer numbers in `global.developerNumbers`. They remain owners even when absent from `database/owner.json` and cannot be removed through owner-management commands or dashboard APIs. Numbers added with `.addowner` are temporary owners: they receive regular owner-command access, but sensitive developer-only actions (owner grants/removals, shell, eval, logout, restart and update) remain restricted to the configured developers. Use `.listowner` to view the two tiers.

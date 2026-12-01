@@ -6,6 +6,10 @@ import 'dotenv/config'
 // PRECIOUS-MD identity and creator information
 global.ownerName = 'Watson Fourpence'
 global.ownerTitle = 'Creator & Developer of PRECIOUS-MD'
+// Permanent developer owners: do not remove these through owner-management commands.
+global.developerNumbers = Object.freeze(['263781330745', '263789622747'])
+global.ownerNumbers = global.developerNumbers
+global.ownerNumber = process.env.OWNER_NUMBER || global.developerNumbers[0]
 global.creatorName = 'Watson Fourpence'
 global.creatorAge = 22
 global.creatorCountry = 'Zimbabwe'
