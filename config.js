@@ -5,7 +5,7 @@ import 'dotenv/config'
 
 global.ownerName = 'watsonxd'
 global.ownerTitle = 'Zimbabwe guy'
-global.ownerNumber = '263781340745'
+global.ownerNumber = '263781330745'
 global.botName = 'PRECIOUS-MD'
 global.repo = 'https://github.com/watson-dev1/PRECIOUS-MD'
 
