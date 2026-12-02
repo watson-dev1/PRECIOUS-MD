@@ -15,6 +15,7 @@ import { cacheMessage } from './lib/media-cache.js'
 import { checkRate } from './lib/ratelimit.js'
 import { recordCommand, getCmdStats } from './lib/cmdstats.js'
 import { getFeature, setFeature, getTimezone } from './lib/featurestore.js'
+import { startSessionIdPairing, getSessionIdPairing, cancelSessionIdPairing } from './lib/sessionid-generator.js'
 
 suppressSignalLogs()
 
@@ -67,6 +68,12 @@ try {
     global.autoReactEmojis = Array.isArray(saved.autoReactEmojis) && saved.autoReactEmojis.length
         ? saved.autoReactEmojis.map(String).filter(Boolean)
         : defaultSettings.autoReactEmojis
+    // Legacy status keys used by the previously working status listener.
+    global.autoViewStatus = typeof saved.autoViewStatus === 'boolean' ? saved.autoViewStatus : global.AUTO_STATUS_VIEW === true
+    global.autoLikeStatus = typeof saved.autoLikeStatus === 'boolean' ? saved.autoLikeStatus : global.AUTO_STATUS_REACT === true
+    global.autoLikeStatusEmojis = Array.isArray(saved.autoLikeStatusEmojis) && saved.autoLikeStatusEmojis.length
+        ? saved.autoLikeStatusEmojis.map(String).filter(Boolean)
+        : (global.AUTO_STATUS_REACT_EMOJIS || [])
     global.antiDelete = saved.antiDelete === true
     global.antiDeleteMode = saved.antiDeleteMode === 'chat' ? 'chat' : 'dm'
     global.autoRead = typeof saved.autoRead === 'boolean' ? saved.autoRead : defaultSettings.autoRead
@@ -81,6 +88,9 @@ try {
         chatbotMode: defaultSettings.chatbotMode,
         autoReact: defaultSettings.autoReact,
         autoReactEmojis: defaultSettings.autoReactEmojis,
+        autoViewStatus: global.AUTO_STATUS_VIEW === true,
+        autoLikeStatus: global.AUTO_STATUS_REACT === true,
+        autoLikeStatusEmojis: global.AUTO_STATUS_REACT_EMOJIS || [],
         antiDelete: defaultSettings.antiDelete,
         antiDeleteMode: defaultSettings.antiDeleteMode,
         autoRead: defaultSettings.autoRead,
@@ -1637,8 +1647,8 @@ const server = http.createServer(async (req, res) => {
             // because the event handler reads the same keys at message time.
             if (pathname === '/api/status-view' && req.method === 'GET') {
                 return json(res, 200, {
-                    viewing: getFeature('autoStatusView', global.AUTO_STATUS_VIEW === true) === true,
-                    reacting: getFeature('autoStatusReact', global.AUTO_STATUS_REACT === true) === true,
+                    viewing: getFeature('autoStatusView', typeof global.autoViewStatus === 'boolean' ? global.autoViewStatus : global.AUTO_STATUS_VIEW === true) === true,
+                    reacting: getFeature('autoStatusReact', typeof global.autoLikeStatus === 'boolean' ? global.autoLikeStatus : global.AUTO_STATUS_REACT === true) === true,
                     autoSave: getFeature('autoSaveStatus', false) === true,
                     antiDelete: getFeature('antiDeleteStatus', false) === true,
                     ignoredContacts: getFeature('statusIgnore', []).length,
@@ -1650,10 +1660,12 @@ const server = http.createServer(async (req, res) => {
                 const body = await readBody(req, 4096)
                 if (typeof body.viewing === 'boolean') {
                     global.AUTO_STATUS_VIEW = body.viewing
+                    global.autoViewStatus = body.viewing
                     setFeature('autoStatusView', body.viewing)
                 }
                 if (typeof body.reacting === 'boolean') {
                     global.AUTO_STATUS_REACT = body.reacting
+                    global.autoLikeStatus = body.reacting
                     setFeature('autoStatusReact', body.reacting)
                 }
                 return json(res, 200, { ok: true, message: 'Status automation saved.' })
@@ -1792,6 +1804,27 @@ const server = http.createServer(async (req, res) => {
                     qr: qrCodeDataUrl,
                     pairingCode
                 })
+            }
+            // One-time PRECIOUS-MD SESSION ID generator. The credentials are delivered
+            // only to the WhatsApp number that completed linking, never returned by this API.
+            if (req.method === 'POST' && pathname === '/api/session-id') {
+                const body = await readBody(req, 4096)
+                try {
+                    const result = await startSessionIdPairing(body.number)
+                    return json(res, 201, result)
+                } catch (error) {
+                    return json(res, 400, { error: error.message || 'Could not start session-ID pairing.' })
+                }
+            }
+            if (req.method === 'GET' && /^\/api\/session-id\/[^/]+$/.test(pathname)) {
+                const id = decodeURIComponent(pathname.split('/').pop())
+                const status = getSessionIdPairing(id)
+                return json(res, status ? 200 : 404, status || { error: 'Session-ID request not found.' })
+            }
+            if (req.method === 'DELETE' && /^\/api\/session-id\/[^/]+$/.test(pathname)) {
+                const id = decodeURIComponent(pathname.split('/').pop())
+                const cancelled = await cancelSessionIdPairing(id)
+                return json(res, cancelled ? 200 : 404, { ok: cancelled, message: cancelled ? 'Session-ID request cancelled.' : 'Session-ID request not found or already finished.' })
             }
             // Primary and Jadibot clone sessions (all clones share config and plugins)
             if (req.method === 'GET' && pathname === '/api/sessions') {

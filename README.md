@@ -170,3 +170,10 @@ Data is stored in `database/*.json`. The WhatsApp session is never included in b
 ### Developer and temporary owner roles
 
 `config.js` defines the permanent developer numbers in `global.developerNumbers`. They remain owners even when absent from `database/owner.json` and cannot be removed through owner-management commands or dashboard APIs. Numbers added with `.addowner` are temporary owners: they receive regular owner-command access, but sensitive developer-only actions (owner grants/removals, shell, eval, logout, restart and update) remain restricted to the configured developers. Use `.listowner` to view the two tiers.
+
+
+## PRECIOUS-MD Session ID generator
+
+Unlock the dashboard and use **Multi-session manager → Generate a PRECIOUS-MD SESSION ID**. Enter the WhatsApp phone number with its country code, then link the device using the displayed phone-number pairing code. After linking, `creds.json` is sent only to that same WhatsApp account; it is not returned to the browser or dashboard API. Temporary authentication files are deleted when the request completes, fails, is cancelled, or times out. Treat the file as a password and never share it.
+
+The generator does not automatically join groups or follow channels.
