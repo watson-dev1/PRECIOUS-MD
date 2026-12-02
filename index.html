@@ -409,6 +409,22 @@ footer {
   .metric {font-size:24px}
   .login-card {padding:23px}
 }
+
+/* Signature polish */
+body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),radial-gradient(ellipse at 88% 2%,#493a6a66 0,transparent 39%),#080b11}
+.hero,.card,.plugin {backdrop-filter:blur(12px);box-shadow:0 14px 40px #0003}
+.hero {position:relative;overflow:hidden;background:linear-gradient(120deg,#18302b,#161823 62%,#241d31);border-color:#416558}
+.hero:after {content:"";position:absolute;right:-45px;top:-95px;width:230px;height:230px;border-radius:50%;border:1px solid #ffffff12;box-shadow:0 0 0 26px #ffffff06,0 0 0 54px #ffffff04;pointer-events:none}
+.navbar {position:sticky;top:8px;z-index:5;backdrop-filter:blur(16px)}
+.card h3 {letter-spacing:.01em}
+.avatar-layout {display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1.1fr);gap:20px;align-items:center}
+.avatar-preview {width:min(100%,360px);aspect-ratio:1;border-radius:26px;border:1px solid #ffffff24;background:#090d13;box-shadow:0 18px 45px #0007;display:block;margin:auto}
+.avatar-controls {display:grid;gap:12px;align-content:center}
+.avatar-controls input,.avatar-controls select {width:100%;max-width:none}
+.profile-note {color:var(--muted);font-size:12px;line-height:1.6}
+.status-live {display:inline-flex;gap:8px;align-items:center;color:var(--green);font-size:12px}
+@media(max-width:760px){.avatar-layout{grid-template-columns:1fr}.avatar-preview{width:min(78vw,320px)}}
+
 </style>
 </head>
 
@@ -464,6 +480,8 @@ footer {
   <a href="#liveLogs" data-nav>Live logs</a>
   <a href="#settingsCenter" data-nav>Settings</a>
   <a href="#statusViewCenter" data-nav>Status view</a>
+  <a href="#profileStudio" data-nav>Profile studio</a>
+  <a href="#welcomeCenter" data-nav>Welcome</a>
   <a href="#pluginCenter" data-nav>Plugins</a>
   <a href="#backupCenter" data-nav>Backup</a>
 </nav>
@@ -556,6 +574,55 @@ footer {
     <div class="card"><div class="label">Allow-list contacts</div><div class="metric" id="statusAllowed">—</div></div>
   </div>
   <div class="settings-message" id="statusViewMessage" role="status">Loading status automation settings...</div>
+</section>
+
+<section class="card" id="profileStudio" style="margin-top:18px">
+  <div class="section" style="margin-top:0">
+    <div><h3>Profile studio</h3><small class="muted">Tune the bot’s WhatsApp About and build a square avatar with canvas.</small></div>
+    <span class="status-live" id="profileConnection">Checking WhatsApp…</span>
+  </div>
+  <div class="settings-group" style="margin-top:12px">
+    <h4>Bot bio / About</h4>
+    <div class="settings-grid">
+      <label class="setting-item"><strong>About text</strong><textarea id="profileBio" maxlength="139" placeholder="A short line about your bot…"></textarea><small><span id="bioCount">0</span>/139 characters. Saving applies it to the bot account.</small></label>
+      <label class="setting-item"><div class="setting-toggle"><strong>Auto-apply bio</strong><input type="checkbox" id="autoBioToggle"></div><small>Reapply this bio when WhatsApp reconnects and every 12 hours. Off by default.</small></label>
+    </div>
+    <div class="toolbar" style="margin-top:12px"><button class="btn gold-btn" id="saveBio">Save &amp; apply bio</button></div>
+    <div class="settings-message" id="bioMessage" role="status">Bio is not loaded yet.</div>
+  </div>
+  <div class="settings-group">
+    <h4>Canvas avatar creator</h4>
+    <div class="avatar-layout">
+      <canvas id="avatarCanvas" class="avatar-preview" width="512" height="512" aria-label="Profile picture preview"></canvas>
+      <div class="avatar-controls">
+        <label class="setting-item"><strong>Upload a photo (optional)</strong><input id="avatarUpload" type="file" accept="image/*"><small>Image stays in this browser until you press Apply to bot profile.</small></label>
+        <label class="setting-item"><strong>Overlay text / initials</strong><input id="avatarText" maxlength="18" value="PRECIOUS"><small>Leave blank for a clean photo/background. Canvas output is a centered square crop.</small></label>
+        <label class="setting-item"><strong>Background accent</strong><select id="avatarTheme"><option value="emerald">Emerald / gold</option><option value="violet">Violet / ice</option><option value="sunset">Sunset / rose</option><option value="ocean">Ocean / silver</option></select></label>
+        <div class="toolbar"><button class="btn" id="redrawAvatar">Redraw preview</button><button class="btn gold-btn" id="applyAvatar">Apply to bot profile</button></div>
+        <div class="profile-note">This updates only the connected bot account’s profile picture; it cannot change another person’s WhatsApp profile. Applying is an external account change.</div>
+        <div class="settings-message" id="avatarMessage" role="status">Create an avatar preview to begin.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="welcomeCenter" style="margin-top:18px">
+  <div class="section" style="margin-top:0">
+    <div><h3>Group welcome &amp; goodbye</h3><small class="muted">Control automatic messages when people join or leave any group where the bot is a member.</small></div>
+  </div>
+  <div class="settings-grid">
+    <label class="setting-item"><div class="setting-toggle"><strong>Welcome new members</strong><input type="checkbox" id="welcomeToggle"></div><textarea id="welcomeMessage" maxlength="2000" placeholder="Welcome @user to @group!"></textarea><small>Available placeholders include @user and @group. Group-level rules may also affect this.</small></label>
+    <label class="setting-item"><div class="setting-toggle"><strong>Goodbye messages</strong><input type="checkbox" id="goodbyeToggle"></div><textarea id="goodbyeMessage" maxlength="2000" placeholder="Goodbye @user!"></textarea><small>Saved messages are applied across groups using the panel setting.</small></label>
+  </div>
+  <div class="settings-group">
+    <h4>Daily private greeting</h4>
+    <div class="settings-grid">
+      <label class="setting-item"><div class="setting-toggle"><strong>Send one greeting per user per day</strong><input type="checkbox" id="dailyGreetingToggle"></div><textarea id="dailyGreetingText" maxlength="1500" placeholder="Good @greeting, @user! It is @time. Have a wonderful day."></textarea><small>Sent only after a person messages the bot, at most once per configured local day. Tokens: @user, @greeting, @time, @date.</small></label>
+      <label class="setting-item"><div class="setting-toggle"><strong>Include profile-photo greeting card</strong><input type="checkbox" id="dailyGreetingImage"></div><small>Creates a branded image using the person’s available WhatsApp profile photo. If the photo is hidden/unavailable, a designed fallback card or text greeting is sent.</small></label>
+    </div>
+  </div>
+  <div class="settings-actions"><button class="btn gold-btn" id="saveWelcome">Save greeting settings</button><button class="btn" id="reloadWelcome">Reload</button></div>
+  <div class="settings-message" id="welcomeMessageStatus" role="status">Welcome settings are not loaded yet.</div>
 </section>
 
 <!-- SCHEDULED (CRON) -->
@@ -786,6 +853,7 @@ let commandTimer = null;
 let logTimer = null;
 let cachedLogs = [];
 let restorePayload = null;
+let avatarPhoto = null;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -1236,6 +1304,94 @@ async function saveStatusView(field, value) {
   }
 }
 
+// ============ PROFILE / WELCOME TOOLS ============
+async function loadProfileTools() {
+  try {
+    const [profile, autoreply] = await Promise.all([api('/api/profile'), api('/api/autoreply')]);
+    $('profileBio').value = profile.bio || '';
+    $('autoBioToggle').checked = Boolean(profile.autoBioEnabled);
+    $('profileConnection').textContent = profile.connected ? 'WhatsApp connected' : 'WhatsApp disconnected';
+    $('profileConnection').style.color = profile.connected ? 'var(--green)' : 'var(--red)';
+    updateBioCount();
+    $('welcomeToggle').checked = Boolean(autoreply.welcome);
+    $('goodbyeToggle').checked = Boolean(autoreply.goodbye);
+    $('welcomeMessage').value = autoreply.welcomeMessage || '';
+    $('goodbyeMessage').value = autoreply.goodbyeMessage || '';
+    $('dailyGreetingToggle').checked = Boolean(autoreply.dailyGreeting);
+    $('dailyGreetingText').value = autoreply.dailyGreetingMessage || 'Good @greeting, @user! It is @time. Have a wonderful day.';
+    $('dailyGreetingImage').checked = autoreply.dailyGreetingImage !== false;
+    $('welcomeMessageStatus').textContent = 'Welcome and daily greeting settings loaded.';
+  } catch (error) {
+    $('bioMessage').textContent = `Could not load profile settings: ${error.message}`;
+    $('welcomeMessageStatus').textContent = `Could not load welcome settings: ${error.message}`;
+  }
+}
+function updateBioCount() { $('bioCount').textContent = String(($('profileBio').value || '').length); }
+async function saveBio() {
+  const button = $('saveBio'); button.disabled = true; $('bioMessage').textContent = 'Saving bio…';
+  try {
+    const result = await api('/api/profile/bio', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ bio:$('profileBio').value.trim(), autoBioEnabled:$('autoBioToggle').checked }) });
+    $('bioMessage').textContent = result.message || 'Bio saved.';
+    $('bioMessage').className = 'settings-message success';
+  } catch (error) { $('bioMessage').textContent = `Bio update failed: ${error.message}`; $('bioMessage').className = 'settings-message error'; }
+  finally { button.disabled = false; }
+}
+async function loadWelcome() {
+  try {
+    const data = await api('/api/autoreply');
+    $('welcomeToggle').checked = Boolean(data.welcome); $('goodbyeToggle').checked = Boolean(data.goodbye);
+    $('welcomeMessage').value = data.welcomeMessage || ''; $('goodbyeMessage').value = data.goodbyeMessage || '';
+    $('dailyGreetingToggle').checked = Boolean(data.dailyGreeting);
+    $('dailyGreetingText').value = data.dailyGreetingMessage || 'Good @greeting, @user! It is @time. Have a wonderful day.';
+    $('dailyGreetingImage').checked = data.dailyGreetingImage !== false;
+    $('welcomeMessageStatus').textContent = 'Welcome and daily greeting settings loaded.';
+  } catch (error) { $('welcomeMessageStatus').textContent = `Load failed: ${error.message}`; }
+}
+async function saveWelcome() {
+  const button = $('saveWelcome'); button.disabled = true; $('welcomeMessageStatus').textContent = 'Saving…';
+  try {
+    const result = await api('/api/autoreply', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ welcome:$('welcomeToggle').checked, welcomeMessage:$('welcomeMessage').value, goodbye:$('goodbyeToggle').checked, goodbyeMessage:$('goodbyeMessage').value, dailyGreeting:$('dailyGreetingToggle').checked, dailyGreetingMessage:$('dailyGreetingText').value, dailyGreetingImage:$('dailyGreetingImage').checked }) });
+    $('welcomeMessageStatus').textContent = result.message || 'Welcome settings saved.'; $('welcomeMessageStatus').className = 'settings-message success';
+  } catch (error) { $('welcomeMessageStatus').textContent = `Save failed: ${error.message}`; $('welcomeMessageStatus').className = 'settings-message error'; }
+  finally { button.disabled = false; }
+}
+function drawAvatar() {
+  const canvas = $('avatarCanvas'); const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
+  const themes = { emerald:['#07241f','#d3a34e','#0c604e'], violet:['#21133d','#9be7ff','#5266c8'], sunset:['#401824','#ffc46a','#c84b68'], ocean:['#09263b','#c4e8ff','#287ca0'] };
+  const [base, accent, secondary] = themes[$('avatarTheme').value] || themes.emerald;
+  const bg = ctx.createLinearGradient(0, 0, w, h); bg.addColorStop(0, base); bg.addColorStop(1, secondary); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  if (avatarPhoto) {
+    const scale = Math.max(w / avatarPhoto.width, h / avatarPhoto.height); const dw = avatarPhoto.width * scale, dh = avatarPhoto.height * scale;
+    ctx.save(); ctx.beginPath(); ctx.arc(w/2,h/2,232,0,Math.PI*2); ctx.clip(); ctx.drawImage(avatarPhoto,(w-dw)/2,(h-dh)/2,dw,dh); ctx.restore();
+    const shade = ctx.createLinearGradient(0,h*.55,0,h); shade.addColorStop(0,'transparent'); shade.addColorStop(1,'#000b'); ctx.fillStyle=shade; ctx.fillRect(0,0,w,h);
+  } else {
+    ctx.globalAlpha=.16; for (let i=0;i<7;i++) { ctx.beginPath(); ctx.arc(w/2,h/2,70+i*28,0,Math.PI*2); ctx.strokeStyle=accent; ctx.lineWidth=2; ctx.stroke(); } ctx.globalAlpha=1;
+    ctx.fillStyle=accent; ctx.font='700 190px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText((($('avatarText').value.trim() || 'P')[0]).toUpperCase(),w/2,h/2-12);
+  }
+  ctx.beginPath(); ctx.arc(w/2,h/2,238,0,Math.PI*2); ctx.strokeStyle=accent; ctx.lineWidth=9; ctx.stroke();
+  const label = $('avatarText').value.trim().slice(0,18);
+  if (label) { ctx.font='800 31px system-ui'; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.lineWidth=7; ctx.strokeStyle='#05080dcc'; ctx.fillStyle='#fff'; ctx.strokeText(label,w/2,h-38,430); ctx.fillText(label,w/2,h-38,430); }
+}
+async function applyAvatar() {
+  const button=$('applyAvatar'); button.disabled=true; $('avatarMessage').textContent='Applying to bot profile…';
+  try {
+    const imageData=$('avatarCanvas').toDataURL('image/jpeg',.9);
+    const result=await api('/api/profile-picture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({imageData})});
+    $('avatarMessage').textContent=result.message||'Profile picture updated.'; $('avatarMessage').className='settings-message success';
+  } catch(error) { $('avatarMessage').textContent=`Could not update profile picture: ${error.message}`; $('avatarMessage').className='settings-message error'; }
+  finally { button.disabled=false; }
+}
+$('avatarUpload').addEventListener('change', event => {
+  const file=event.target.files?.[0]; if(!file) return;
+  if(!file.type.startsWith('image/')) { $('avatarMessage').textContent='Choose an image file.'; return; }
+  const image=new Image(); const url=URL.createObjectURL(file);
+  image.onload=()=>{ avatarPhoto=image; drawAvatar(); URL.revokeObjectURL(url); $('avatarMessage').textContent='Preview ready. Apply when you are happy with it.'; };
+  image.onerror=()=>{ URL.revokeObjectURL(url); $('avatarMessage').textContent='Could not read this image.'; }; image.src=url;
+});
+$('avatarText').addEventListener('input',drawAvatar); $('avatarTheme').addEventListener('change',drawAvatar); $('redrawAvatar').addEventListener('click',drawAvatar);
+$('applyAvatar').addEventListener('click',applyAvatar); $('saveBio').addEventListener('click',saveBio); $('profileBio').addEventListener('input',updateBioCount);
+$('saveWelcome').addEventListener('click',saveWelcome); $('reloadWelcome').addEventListener('click',loadWelcome);
+
 // ============ EVENT LISTENERS ============
 $('saveBotSettings').addEventListener('click', saveBotSettings);
 $('reloadBotSettings').addEventListener('click', loadBotSettings);
@@ -1246,6 +1402,8 @@ $('refresh').addEventListener('click', async () => {
   await loadCommands();
   await refreshSessions();
   await loadCron();
+  await refreshStatusView();
+  await loadProfileTools();
 });
 $('search').addEventListener('input', renderRegistry);
 $('category').addEventListener('change', renderRegistry);
@@ -1549,6 +1707,8 @@ function startDashboard() {
   refreshPairing();
   refreshStatusView();
   refreshLogs();
+  drawAvatar();
+  loadProfileTools();
   loadBotSettings();
   loadCron();
   refreshTimer = setInterval(() => { if (isAuthenticated) refresh(); }, 15000);

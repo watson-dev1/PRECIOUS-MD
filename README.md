@@ -1,5 +1,5 @@
 ```
-DON'T FORGET TO FORK 🍴 & STAR 🌟 OUR REPO🫠
+DON'T FORGET to FORK 🍴 & STAR 🌟 OUR REPO🫠
 ```
 ---
 
@@ -36,7 +36,7 @@ DON'T FORGET TO FORK 🍴 & STAR 🌟 OUR REPO🫠
 <a href="https://github.com/watson-dev1/PRECIOUS-MD"><img title="PRECIOUS-MD" src="https://img.shields.io/badge/FORK-BOT%20REPO-h?color=indigo&style=for-the-badge&logo=stackshare"></a>
   
 ## GET SESSION ID BELOW
-> **FROM PAIRING WEB**
+> **from PAIRING WEB**
 
 <a href='https://github.com/watson-dev1/PRECIOUS-MD' target="_blank">
   <img alt='Pairing Code' src='https://img.shields.io/badge/Get%20Pairing%20Code-orange?style=for-the-badge&logo=opencv&logoColor=black'/>
@@ -64,7 +64,7 @@ AUTO_TYPING=false
 AUTO_RECORD_TYPE=false
 ```
 
-Leave a variable unset to use its built-in default. To return a setting to its environment default after a command has saved it, remove that setting's key from `database/settings.json`.
+Leave a variable unset to use its built-in default. to return a setting to its environment default after a command has saved it, remove that setting's key from `database/settings.json`.
 
 ---
 
@@ -161,7 +161,7 @@ Anti-link was rewritten: detects bare domains, obfuscated links (`evil[.]com`), 
 
 **Games & economy** — `.trivia` (answer buttons), `.hangman`/`.guess`, `.rps`, `.truth`/`.dare`, `.8ball`, `.dice`, `.coinflip`, `.balance`, `.daily`, `.work`, `.deposit`, `.withdraw`, `.give`, `.gamble`, `.slot`, `.leaderboard`, `.rank` (XP/levels earned by chatting in groups).
 
-**Buttons** — `.menu` has a category picker; `.play` shows a result card with Audio / Video / Audio-as-file / Open / More-results buttons.
+**Buttons** — `.menu` has a category picker; `.play` shows a result card with audio / video / audio-as-file / Open / More-results buttons.
 
 **Owner / ops** — `.ratelimit`, `.autobackup`, `.backup`, `.restorebackup`, `.healthalerts`, `.health`, `.cmdstats`, `.settz`, `.levelup`, `.bcgroups`/`.bcprivate` (broadcast with delays). Panel API: `GET /api/command-stats`.
 

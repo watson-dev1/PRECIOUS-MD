@@ -14,6 +14,7 @@ import './config.js'
 import { cacheMessage } from './lib/media-cache.js'
 import { checkRate } from './lib/ratelimit.js'
 import { recordCommand, getCmdStats } from './lib/cmdstats.js'
+import { getFeature, setFeature, getTimezone } from './lib/featurestore.js'
 
 suppressSignalLogs()
 
@@ -120,6 +121,434 @@ console.error = (...args) => { _origErr(...args); pushLog('error', args.map(a =>
 // ---------------------------------------------------------------------------
 export const plugins = new Map()
 export const eventHandlers = new Map()
+const flattenedPluginCategories = {
+  "aitools.js": "Ai",
+  "chatbot.js": "Ai",
+  "deepseek.js": "Ai",
+  "forget.js": "Ai",
+  "apk.js": "Download",
+  "play.js": "Download",
+  "tiktok.js": "Download",
+  "video.js": "Download",
+  "agecalc.js": "Extra",
+  "base64.js": "Extra",
+  "binary.js": "Extra",
+  "bmi.js": "Extra",
+  "colorinfo.js": "Extra",
+  "daysuntil.js": "Extra",
+  "fancytext.js": "Extra",
+  "ipinfo.js": "Extra",
+  "morse.js": "Extra",
+  "password.js": "Extra",
+  "percentage.js": "Extra",
+  "pick.js": "Extra",
+  "prettyjson.js": "Extra",
+  "reversetext.js": "Extra",
+  "rng.js": "Extra",
+  "tipcalc.js": "Extra",
+  "unitconvert.js": "Extra",
+  "uuid.js": "Extra",
+  "wordcount.js": "Extra",
+  "worldtime.js": "Extra",
+  "economy.js": "Fun",
+  "games.js": "Fun",
+  "tictactoe.js": "Fun",
+  "antideleteuser.js": "Group",
+  "bulkparticipants.js": "Group",
+  "disappearing.js": "Group",
+  "group.js": "Group",
+  "groupadmin.js": "Group",
+  "groupinfo.js": "Group",
+  "groupsettings.js": "Group",
+  "groupstatus.js": "Group",
+  "invite.js": "Group",
+  "left.js": "Group",
+  "messagepin.js": "Group",
+  "participants.js": "Group",
+  "requests.js": "Group",
+  "setdescription.js": "Group",
+  "setgrouppp.js": "Group",
+  "tagadmin.js": "Group",
+  "tagall.js": "Group",
+  "totag.js": "Group",
+  "warn.js": "Group",
+  "approveall.js": "Imported",
+  "banchat.js": "Imported",
+  "checkerror.js": "Imported",
+  "featuretoggles.js": "Imported",
+  "guessflag.js": "Imported",
+  "kick2.js": "Imported",
+  "readviewonce.js": "Imported",
+  "savestatus.js": "Imported",
+  "voiceeffects.js": "Imported",
+  "wa.js": "Imported",
+  "accountname.js": "Owner",
+  "addowner.js": "Owner",
+  "all.js": "Owner",
+  "alwaysonline.js": "Owner",
+  "anticall.js": "Owner",
+  "antidelete.js": "Owner",
+  "autopresence.js": "Owner",
+  "autoreact.js": "Owner",
+  "autoread.js": "Owner",
+  "block.js": "Owner",
+  "chattools.js": "Owner",
+  "checkupdate.js": "Owner",
+  "checkwa.js": "Owner",
+  "createwa.js": "Owner",
+  "crm.js": "Owner",
+  "delete.js": "Owner",
+  "delowner.js": "Owner",
+  "developerdownload.js": "Owner",
+  "edit.js": "Owner",
+  "eval.js": "Owner",
+  "fetch.js": "Owner",
+  "hidden.js": "Owner",
+  "jadibot.js": "Owner",
+  "joingc.js": "Owner",
+  "listgroup.js": "Owner",
+  "listowner.js": "Owner",
+  "logout.js": "Owner",
+  "mode.js": "Owner",
+  "ops.js": "Owner",
+  "owner-owner.js": "Owner",
+  "quoted.js": "Owner",
+  "restart.js": "Owner",
+  "save.js": "Owner",
+  "setbotpp.js": "Owner",
+  "setpp.js": "Owner",
+  "setprefix.js": "Owner",
+  "settings.js": "Owner",
+  "shell.js": "Owner",
+  "statusautomation.js": "Owner",
+  "statusfeatures.js": "Owner",
+  "update.js": "Owner",
+  "developer.js": "Search",
+  "ytsearch.js": "Search",
+  "alive.js": "Tools",
+  "audiospeed.js": "Tools",
+  "bank.js": "Tools",
+  "channelpost.js": "Tools",
+  "fliprotate.js": "Tools",
+  "getpp.js": "Tools",
+  "hash.js": "Tools",
+  "hdimage.js": "Tools",
+  "info.js": "Tools",
+  "linkinfo.js": "Tools",
+  "menu.js": "Tools",
+  "menu1.js": "Tools",
+  "ping.js": "Tools",
+  "poll.js": "Tools",
+  "profile.js": "Tools",
+  "quicktools.js": "Tools",
+  "reminder.js": "Tools",
+  "rename.js": "Tools",
+  "repo.js": "Tools",
+  "sticker.js": "Tools",
+  "take.js": "Tools",
+  "toaudio.js": "Tools",
+  "togif.js": "Tools",
+  "toimage.js": "Tools",
+  "toptt.js": "Tools",
+  "tovideo.js": "Tools",
+  "uptime.js": "Tools",
+  "url.js": "Tools",
+  "vcf.js": "Tools",
+  "videonote.js": "Tools",
+  "voice-effects.js": "Tools",
+  "watermark.js": "Tools",
+  "zipsearch.js": "Tools",
+  "aio.js": "Download",
+  "aio2.js": "Download",
+  "alightmotiondl.js": "Download",
+  "apkdl.js": "Download",
+  "applemusicdl.js": "Download",
+  "appteka.js": "Download",
+  "autodl-run.js": "Download",
+  "autodl.js": "Download",
+  "bilibili.js": "Download",
+  "capcut.js": "Download",
+  "capcutdl.js": "Download",
+  "cocofundl.js": "Download",
+  "dailymotiondl.js": "Download",
+  "dlit.js": "Download",
+  "drivedl.js": "Download",
+  "facebook.js": "Download",
+  "facebookdl.js": "Download",
+  "gdrive.js": "Download",
+  "gitclone.js": "Download",
+  "githubdl.js": "Download",
+  "ig.js": "Download",
+  "igdl.js": "Download",
+  "igmp3.js": "Download",
+  "instagramdl.js": "Download",
+  "likeedl.js": "Download",
+  "mediafire.js": "Download",
+  "mediafiredl.js": "Download",
+  "music.js": "Download",
+  "pindl.js": "Download",
+  "pindl2.js": "Download",
+  "play-ported.js": "Download",
+  "play2.js": "Download",
+  "playkaguya.js": "Download",
+  "playncs.js": "Download",
+  "playvid.js": "Download",
+  "rednotedl.js": "Download",
+  "sfile.js": "Download",
+  "shopeedl.js": "Download",
+  "snackvideodl.js": "Download",
+  "soundcloud-dl.js": "Download",
+  "spotifymp3.js": "Download",
+  "terabox.js": "Download",
+  "threaddl.js": "Download",
+  "tiktok-ported.js": "Download",
+  "tiktok2.js": "Download",
+  "tiktokdl.js": "Download",
+  "ttimg.js": "Download",
+  "ttmp3.js": "Download",
+  "ttmusic.js": "Download",
+  "ttstiker.js": "Download",
+  "ttstiker2.js": "Download",
+  "ttstory.js": "Download",
+  "twitter.js": "Download",
+  "ucshare.js": "Download",
+  "xhs.js": "Download",
+  "yt5so.js": "Download",
+  "yta.js": "Download",
+  "ytmp3.js": "Download",
+  "ytmp4.js": "Download",
+  "ytmusic.js": "Download",
+  "yts.js": "Download",
+  "ytsave.js": "Download",
+  "ytv.js": "Download",
+  "tobotak.js": "Rubby",
+  "tochibi.js": "Rubby",
+  "tofigura.js": "Rubby",
+  "tofigurav2.js": "Rubby",
+  "tofigurav3.js": "Rubby",
+  "tofunk.js": "Rubby",
+  "toghibli.js": "Rubby",
+  "tohijab.js": "Rubby",
+  "tohitam.js": "Rubby",
+  "tojapanese.js": "Rubby",
+  "tojepang.js": "Rubby",
+  "tokacamata.js": "Rubby",
+  "tokamboja.js": "Rubby",
+  "tolego.js": "Rubby",
+  "toliquor.js": "Rubby",
+  "tomaid.js": "Rubby",
+  "tomirror.js": "Rubby",
+  "tomoai.js": "Rubby",
+  "tomonyet.js": "Rubby",
+  "topacar.js": "Rubby",
+  "topeci.js": "Rubby",
+  "topiramida.js": "Rubby",
+  "toputih.js": "Rubby",
+  "toreal.js": "Rubby",
+  "toroblox.js": "Rubby",
+  "toroh.js": "Rubby",
+  "totato.js": "Rubby",
+  "totua.js": "Rubby",
+  "tounderground.js": "Rubby",
+  "toviking.js": "Rubby",
+  "tozombie.js": "Rubby",
+  "apakah.js": "Rubby",
+  "bagaimanakah.js": "Rubby",
+  "bisakah.js": "Rubby",
+  "cekbego.js": "Rubby",
+  "cekbucin.js": "Rubby",
+  "cekcantik.js": "Rubby",
+  "cekganteng.js": "Rubby",
+  "cekgay.js": "Rubby",
+  "cekhoki.js": "Rubby",
+  "cekkaya.js": "Rubby",
+  "cekkhodam.js": "Rubby",
+  "cekkontol.js": "Rubby",
+  "ceklesbi.js": "Rubby",
+  "cekmemek.js": "Rubby",
+  "cekpintar.js": "Rubby",
+  "ceksadboy.js": "Rubby",
+  "ceksadgirl.js": "Rubby",
+  "ceksange.js": "Rubby",
+  "ceksetia.js": "Rubby",
+  "ceksifat.js": "Rubby",
+  "cektolol.js": "Rubby",
+  "dadu.js": "Rubby",
+  "gombalan.js": "Rubby",
+  "jokes.js": "Rubby",
+  "kapankah.js": "Rubby",
+  "katabijak.js": "Rubby",
+  "kerangajaib.js": "Rubby",
+  "kiss.js": "Rubby",
+  "pantun.js": "Rubby",
+  "rate.js": "Rubby",
+  "russianroulette.js": "Rubby",
+  "siapakah.js": "Rubby",
+  "slap.js": "Rubby",
+  "slot.js": "Rubby",
+  "suit.js": "Rubby",
+  "susunkata.js": "Rubby",
+  "tebakkata.js": "Rubby",
+  "tebaktebakan.js": "Rubby",
+  "topbucin.js": "Rubby",
+  "topcantik.js": "Rubby",
+  "topganteng.js": "Rubby",
+  "topmember.js": "Rubby",
+  "topwibu.js": "Rubby",
+  "add.js": "Rubby",
+  "antidelete-group.js": "Rubby",
+  "antilink.js": "Rubby",
+  "antilinkall.js": "Rubby",
+  "antinsfw.js": "Rubby",
+  "antisettings.js": "Rubby",
+  "antispam.js": "Rubby",
+  "antisticker.js": "Rubby",
+  "antitoxic.js": "Rubby",
+  "antiviewonce.js": "Rubby",
+  "antivirtex.js": "Rubby",
+  "close.js": "Rubby",
+  "del.js": "Rubby",
+  "demote.js": "Rubby",
+  "groupsetting.js": "Rubby",
+  "hidetag.js": "Rubby",
+  "infogc.js": "Rubby",
+  "kick.js": "Rubby",
+  "linkgc.js": "Rubby",
+  "listadmin.js": "Rubby",
+  "onoff.js": "Rubby",
+  "open.js": "Rubby",
+  "promote.js": "Rubby",
+  "revokelink.js": "Rubby",
+  "setdesc.js": "Rubby",
+  "setgoodbye.js": "Rubby",
+  "setnamegc.js": "Rubby",
+  "setppgc.js": "Rubby",
+  "setwelcome.js": "Rubby",
+  "swgc.js": "Rubby",
+  "totag-group.js": "Rubby",
+  "ahegao.js": "Rubby",
+  "ass.js": "Rubby",
+  "bdsm.js": "Rubby",
+  "blowjob.js": "Rubby",
+  "cuckold.js": "Rubby",
+  "cum.js": "Rubby",
+  "eba.js": "Rubby",
+  "eporner.js": "Rubby",
+  "ero.js": "Rubby",
+  "femdom.js": "Rubby",
+  "foot.js": "Rubby",
+  "gangbang.js": "Rubby",
+  "gifs.js": "Rubby",
+  "glasses.js": "Rubby",
+  "hentai.js": "Rubby",
+  "jahy.js": "Rubby",
+  "manga.js": "Rubby",
+  "masturbation.js": "Rubby",
+  "milf.js": "Rubby",
+  "neko.js": "Rubby",
+  "neko2.js": "Rubby",
+  "orgy.js": "Rubby",
+  "panties.js": "Rubby",
+  "pornhub.js": "Rubby",
+  "pussy.js": "Rubby",
+  "tentacles.js": "Rubby",
+  "thighs.js": "Rubby",
+  "xnxx.js": "Rubby",
+  "yuri.js": "Rubby",
+  "zettai.js": "Rubby",
+  "addprem.js": "Rubby",
+  "backup.js": "Rubby",
+  "banchat-owner.js": "Rubby",
+  "banuser.js": "Rubby",
+  "block-owner.js": "Rubby",
+  "broadcast-owner.js": "Rubby",
+  "broadcastgc.js": "Rubby",
+  "cleartmp.js": "Rubby",
+  "delprem.js": "Rubby",
+  "eval-owner.js": "Rubby",
+  "exec.js": "Rubby",
+  "join.js": "Rubby",
+  "leave.js": "Rubby",
+  "listban.js": "Rubby",
+  "listblock.js": "Rubby",
+  "listowner-owner.js": "Rubby",
+  "listprem.js": "Rubby",
+  "setbio.js": "Rubby",
+  "setpp-owner.js": "Rubby",
+  "setppch.js": "Rubby",
+  "spam.js": "Rubby",
+  "unbanchat.js": "Rubby",
+  "unbanuser.js": "Rubby",
+  "unblock.js": "Rubby",
+  "amfind.js": "Rubby",
+  "animetts.js": "Rubby",
+  "beautify.js": "Rubby",
+  "bf.js": "Rubby",
+  "biner2text.js": "Rubby",
+  "bypassouo.js": "Rubby",
+  "calculator.js": "Rubby",
+  "cekbio.js": "Rubby",
+  "cekbiofile.js": "Rubby",
+  "cekpixel.js": "Rubby",
+  "cekvideo.js": "Rubby",
+  "cheknsfw.js": "Rubby",
+  "comparehp.js": "Rubby",
+  "compress.js": "Rubby",
+  "crypto.js": "Rubby",
+  "currency.js": "Rubby",
+  "domainsec.js": "Rubby",
+  "exif.js": "Rubby",
+  "faktaunik.js": "Rubby",
+  "fotolive.js": "Rubby",
+  "gachanokos.js": "Rubby",
+  "get.js": "Rubby",
+  "getnumber.js": "Rubby",
+  "getweb.js": "Rubby",
+  "gits.js": "Rubby",
+  "hash-tools.js": "Rubby",
+  "hd.js": "Rubby",
+  "hdvid.js": "Rubby",
+  "infonegara.js": "Rubby",
+  "iplookup.js": "Rubby",
+  "isbot.js": "Rubby",
+  "jarak.js": "Rubby",
+  "kodepos.js": "Rubby",
+  "kurs.js": "Rubby",
+  "nik.js": "Rubby",
+  "obflua.js": "Rubby",
+  "obfuscator.js": "Rubby",
+  "ocr.js": "Rubby",
+  "pdf2img.js": "Rubby",
+  "qr2text.js": "Rubby",
+  "qrcode.js": "Rubby",
+  "readmore.js": "Rubby",
+  "recordweb.js": "Rubby",
+  "removebg.js": "Rubby",
+  "rvo.js": "Rubby",
+  "scrape.js": "Rubby",
+  "sfile-tools.js": "Rubby",
+  "shortlink.js": "Rubby",
+  "sniffwa.js": "Rubby",
+  "spamngl.js": "Rubby",
+  "speedtest.js": "Rubby",
+  "ssweb.js": "Rubby",
+  "stabilize.js": "Rubby",
+  "subdomains.js": "Rubby",
+  "svo.js": "Rubby",
+  "tempmail.js": "Rubby",
+  "tes.js": "Rubby",
+  "text2biner.js": "Rubby",
+  "tourl.js": "Rubby",
+  "trackip.js": "Rubby",
+  "trackipv2.js": "Rubby",
+  "transcribe.js": "Rubby",
+  "translate.js": "Rubby",
+  "viewpagesource.js": "Rubby",
+  "waping.js": "Rubby",
+  "web2apk.js": "Rubby",
+  "web2zip.js": "Rubby",
+  "whois.js": "Rubby"
+}
 const customPrefixPlugins = new Set()
 const pluginCache = new Map()
 const eventCache = new Map()
@@ -178,7 +607,7 @@ async function loadPlugin(file) {
         }
         const relative = path.relative(pluginDir, file)
         const parts = relative.split(path.sep)
-        const derived = parts.length > 1 ? parts[0].replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : null
+        const derived = flattenedPluginCategories[path.basename(file)] || (parts.length > 1 ? parts[0].replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : null)
         if (!handler.category && derived) handler.category = derived
         if (!handler.category) handler.category = 'Other'
         const keys = []
@@ -723,7 +1152,10 @@ async function start() {
                     savePanelDb()
                 }
                 if (!raw?.key?.fromMe && !remote.endsWith('@g.us') && remote !== 'status@broadcast') {
-                    try { ensurePanelUser(remote, raw.pushName || '', String(raw.message?.conversation || raw.message?.extendedTextMessage?.text || raw.message?.imageMessage?.caption || raw.message?.videoMessage?.caption || '[non-text message]').slice(0, 500)) } catch {}
+                    try {
+                        ensurePanelUser(remote, raw.pushName || '', String(raw.message?.conversation || raw.message?.extendedTextMessage?.text || raw.message?.imageMessage?.caption || raw.message?.videoMessage?.caption || '[non-text message]').slice(0, 500))
+                        if (type === 'notify') maybeSendDailyGreeting(remote, raw.pushName || '').catch(error => console.warn('[GREETING] Handler failed:', error?.message || error))
+                    } catch {}
                 }
             }
             if (type !== 'notify') return
@@ -754,6 +1186,7 @@ async function start() {
             ].filter(Boolean).join(' ')
             if (connection === 'open') {
                 botConnected = true
+                syncAutoBioTimer()
                 qrCodeDataUrl = null
                 pairingCode = null
                 if (socketOpened) return
@@ -864,6 +1297,23 @@ function savePanelSettings(value) {
     fs.writeFileSync(tmp, JSON.stringify(value, null, 2))
     fs.renameSync(tmp, settingsPath)
 }
+let autoBioTimer = null
+const AUTO_BIO_REFRESH_MS = 12 * 60 * 60 * 1000
+async function applySavedAutoBio() {
+    const settings = getPanelSettings()
+    const bio = String(settings.autoBioText || '').trim().slice(0, 139)
+    if (settings.autoBioEnabled !== true || !bio || !botConnected || !waClient?.user) return
+    try { await waClient.updateProfileStatus(bio) }
+    catch (error) { console.warn('[PROFILE] Auto-bio update failed:', error?.message || error) }
+}
+function syncAutoBioTimer() {
+    if (autoBioTimer) { clearInterval(autoBioTimer); autoBioTimer = null }
+    const settings = getPanelSettings()
+    if (settings.autoBioEnabled !== true || !String(settings.autoBioText || '').trim()) return
+    applySavedAutoBio()
+    autoBioTimer = setInterval(applySavedAutoBio, AUTO_BIO_REFRESH_MS)
+    autoBioTimer.unref?.()
+}
 function cleanNumber(value) { return String(value || '').replace(/\D/g, '').slice(0, 15) }
 function json(res, status, data) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
@@ -921,6 +1371,87 @@ async function notifyPanel(kind, message) {
         await waClient.sendMessage(`${owner}@s.whatsapp.net`, { text: `PRECIOUS-MD panel notification\n${message}` })
     } catch {}
 }
+const dailyGreetingInFlight = new Set()
+function greetingClock() {
+    const now = new Date()
+    const timeZone = getTimezone()
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now)
+    const get = type => parts.find(part => part.type === type)?.value || '00'
+    const hour = Number(get('hour'))
+    return {
+        date: `${get('year')}-${get('month')}-${get('day')}`,
+        time: `${get('hour')}:${get('minute')}`,
+        greeting: hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+    }
+}
+const xmlSafe = value => String(value || '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&apos;' })[char])
+function formatDailyGreeting(template, name, clock) {
+    const safeName = String(name || 'there').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60)
+    return String(template || 'Good @greeting, @user! It is @time. Have a wonderful day.')
+        .replaceAll('@greeting', clock.greeting).replaceAll('@user', safeName)
+        .replaceAll('@time', clock.time).replaceAll('@date', clock.date).slice(0, 1500)
+}
+async function buildDailyGreetingCard(jid, name, clock) {
+    const sharpModule = await import('sharp')
+    const sharp = sharpModule.default || sharpModule
+    let avatar = null
+    try {
+        const url = await waClient.profilePictureUrl(jid, 'image')
+        const response = await fetch(url, { signal: AbortSignal.timeout(9000) })
+        const contentLength = Number(response.headers.get('content-length') || 0)
+        if (response.ok && /^image\//i.test(response.headers.get('content-type') || '') && (!contentLength || contentLength <= 4 * 1024 * 1024)) {
+            const bytes = Buffer.from(await response.arrayBuffer())
+            if (bytes.length <= 4 * 1024 * 1024) avatar = bytes
+        }
+    } catch {}
+    const size = 768
+    let base
+    if (avatar) {
+        base = await sharp(avatar).rotate().resize(size, size, { fit: 'cover' }).modulate({ brightness: 0.42, saturation: 0.82 }).jpeg({ quality: 88 }).toBuffer()
+    } else {
+        base = await sharp({ create: { width: size, height: size, channels: 3, background: '#102722' } }).png().toBuffer()
+    }
+    const title = xmlSafe(clock.greeting)
+    const displayName = xmlSafe(String(name || 'there').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 48))
+    const svg = Buffer.from(`<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07110e" stop-opacity=".16"/><stop offset=".54" stop-color="#07110e" stop-opacity=".22"/><stop offset="1" stop-color="#07110e" stop-opacity=".88"/></linearGradient><linearGradient id="edge"><stop stop-color="#e6bd69"/><stop offset="1" stop-color="#57d6a0"/></linearGradient></defs><rect width="768" height="768" fill="#08110f" fill-opacity=".18"/><rect width="768" height="768" fill="url(#shade)"/><rect x="26" y="26" width="716" height="716" rx="46" fill="none" stroke="url(#edge)" stroke-width="4"/><text x="64" y="536" fill="#e6bd69" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="5">PRECIOUS-MD · DAILY HELLO</text><text x="64" y="610" fill="#ffffff" font-family="Arial,sans-serif" font-size="56" font-weight="700">${title},</text><text x="64" y="680" fill="#ffffff" font-family="Arial,sans-serif" font-size="52" font-weight="700">${displayName}</text><text x="704" y="710" text-anchor="end" fill="#d8e4df" font-family="Arial,sans-serif" font-size="22">${xmlSafe(clock.time)} · ${xmlSafe(clock.date)}</text></svg>`)
+    return sharp(base).composite([{ input: svg }]).jpeg({ quality: 88, mozjpeg: true }).toBuffer()
+}
+async function maybeSendDailyGreeting(jid, pushName = '') {
+    if (!botConnected || !waClient || !jid || jid.endsWith('@g.us') || jid === 'status@broadcast' || jid.endsWith('@newsletter')) return
+    const settings = getPanelSettings()
+    if (settings.dailyGreetingEnabled !== true) return
+    const number = cleanNumber(String(jid).split('@')[0])
+    if (!number) return
+    const profile = panelDb.users[number] || { number }
+    const name = String(pushName || profile.name || 'there').trim().slice(0, 60) || 'there'
+    const clock = greetingClock()
+    if (profile.dailyGreetingDate === clock.date) return
+    const lockKey = `${number}:${clock.date}`
+    if (dailyGreetingInFlight.has(lockKey)) return
+    dailyGreetingInFlight.add(lockKey)
+    try {
+        const message = formatDailyGreeting(settings.dailyGreetingMessage, name, clock)
+        if (settings.dailyGreetingImage !== false) {
+            try {
+                const image = await buildDailyGreetingCard(jid, name, clock)
+                await waClient.sendMessage(jid, { image, caption: message })
+            } catch (error) {
+                console.warn('[GREETING] Image unavailable; sending text:', error?.message || error)
+                await waClient.sendMessage(jid, { text: message })
+            }
+        } else {
+            await waClient.sendMessage(jid, { text: message })
+        }
+        profile.dailyGreetingDate = clock.date
+        profile.dailyGreetingSentAt = new Date().toISOString()
+        panelDb.users[number] = profile
+        savePanelDb()
+        console.log(`[GREETING] Daily greeting sent to ${number} for ${clock.date}`)
+    } catch (error) {
+        console.warn('[GREETING] Could not send daily greeting:', error?.message || error)
+    } finally { dailyGreetingInFlight.delete(lockKey) }
+}
+
 function ensurePanelUser(jid, pushName = '', messageText = '') {
     const number = cleanNumber(String(jid || '').split('@')[0])
     if (!number || String(jid).endsWith('@g.us')) return
@@ -1102,6 +1633,73 @@ const server = http.createServer(async (req, res) => {
         if (pathname.startsWith('/api/')) {
             if (!isPanelAuthed(req)) return json(res, 401, { error: 'Authentication required. Unlock the dashboard first.' })
 
+            // Automatic status view/reaction controls. Persist with the feature store
+            // because the event handler reads the same keys at message time.
+            if (pathname === '/api/status-view' && req.method === 'GET') {
+                return json(res, 200, {
+                    viewing: getFeature('autoStatusView', global.AUTO_STATUS_VIEW === true) === true,
+                    reacting: getFeature('autoStatusReact', global.AUTO_STATUS_REACT === true) === true,
+                    autoSave: getFeature('autoSaveStatus', false) === true,
+                    antiDelete: getFeature('antiDeleteStatus', false) === true,
+                    ignoredContacts: getFeature('statusIgnore', []).length,
+                    allowedContacts: getFeature('statusOnly', []).length,
+                    connected: botConnected
+                })
+            }
+            if (pathname === '/api/status-view' && req.method === 'PATCH') {
+                const body = await readBody(req, 4096)
+                if (typeof body.viewing === 'boolean') {
+                    global.AUTO_STATUS_VIEW = body.viewing
+                    setFeature('autoStatusView', body.viewing)
+                }
+                if (typeof body.reacting === 'boolean') {
+                    global.AUTO_STATUS_REACT = body.reacting
+                    setFeature('autoStatusReact', body.reacting)
+                }
+                return json(res, 200, { ok: true, message: 'Status automation saved.' })
+            }
+            // Bot About/bio. Auto mode reapplies the saved bio on connection and every 12 hours.
+            if (pathname === '/api/profile' && req.method === 'GET') {
+                const settings = getPanelSettings()
+                return json(res, 200, {
+                    bio: String(settings.autoBioText || ''),
+                    autoBioEnabled: settings.autoBioEnabled === true,
+                    connected: botConnected
+                })
+            }
+            if (pathname === '/api/profile/bio' && req.method === 'PUT') {
+                const body = await readBody(req, 4096)
+                const bio = String(body.bio || '').trim()
+                if (bio.length > 139) return json(res, 400, { error: 'Bio must be 139 characters or fewer.' })
+                const settings = getPanelSettings()
+                settings.autoBioText = bio
+                settings.autoBioEnabled = body.autoBioEnabled === true
+                savePanelSettings(settings)
+                if (!waClient?.user || !botConnected) return json(res, 200, { ok: true, saved: true, applied: false, message: 'Bio saved. Connect WhatsApp, then press Save & apply bio.' })
+                try {
+                    await waClient.updateProfileStatus(bio)
+                    syncAutoBioTimer()
+                    return json(res, 200, { ok: true, saved: true, applied: Boolean(bio), message: bio ? 'Bio updated.' : 'Bio cleared; automatic bio text is disabled.' })
+                } catch (error) {
+                    syncAutoBioTimer()
+                    return json(res, 502, { error: `Bio was saved but WhatsApp could not apply it: ${error?.message || error}` })
+                }
+            }
+            // Canvas avatar editor may update only the connected bot account's own profile picture.
+            if (pathname === '/api/profile-picture' && req.method === 'POST') {
+                const body = await readBody(req, 4 * 1024 * 1024)
+                const dataUrl = String(body.imageData || '')
+                const match = dataUrl.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/)
+                if (!match) return json(res, 400, { error: 'Provide a valid JPEG, PNG, or WebP image.' })
+                const image = Buffer.from(match[1], 'base64')
+                if (!image.length || image.length > 2 * 1024 * 1024) return json(res, 413, { error: 'Avatar image must be under 2 MB.' })
+                if (image[0] !== 0xff || image[1] !== 0xd8 || image[2] !== 0xff) return json(res, 400, { error: 'The avatar is not a valid JPEG image.' })
+                if (!waClient?.user || !botConnected) return json(res, 503, { error: 'WhatsApp is not connected.' })
+                try {
+                    await waClient.updateProfilePicture(waClient.user.id, image)
+                    return json(res, 200, { ok: true, message: 'Bot profile picture updated.' })
+                } catch (error) { return json(res, 502, { error: error?.message || 'Could not update profile picture.' }) }
+            }
             // dashboard aggregate
             if (req.method === 'GET' && pathname === '/api/dashboard') {
                 const categories = {}
@@ -1556,15 +2154,18 @@ const server = http.createServer(async (req, res) => {
             }
             if (req.method === 'GET' && pathname === '/api/autoreply') {
                 const s = getPanelSettings()
-                return json(res, 200, { welcome: s.welcomeEnabled === true, welcomeMessage: s.welcomeMessage || 'Welcome @user to @group!', goodbye: s.goodbyeEnabled === true, goodbyeMessage: s.goodbyeMessage || 'Goodbye @user!', offline: s.offlineReplyEnabled === true, offlineMessage: s.offlineReplyMessage || '' })
+                return json(res, 200, { welcome: s.welcomeEnabled === true, welcomeMessage: s.welcomeMessage || 'Welcome @user to @group!', goodbye: s.goodbyeEnabled === true, goodbyeMessage: s.goodbyeMessage || 'Goodbye @user!', offline: s.offlineReplyEnabled === true, offlineMessage: s.offlineReplyMessage || '', dailyGreeting: s.dailyGreetingEnabled === true, dailyGreetingMessage: s.dailyGreetingMessage || 'Good @greeting, @user! It is @time. Have a wonderful day.', dailyGreetingImage: s.dailyGreetingImage !== false })
             }
             if (req.method === 'PUT' && pathname === '/api/autoreply') {
                 const body = await readBody(req, 20000); const s = getPanelSettings()
                 s.welcomeEnabled = Boolean(body.welcome); s.welcomeMessage = String(body.welcomeMessage || '').slice(0, 2000)
                 s.goodbyeEnabled = Boolean(body.goodbye); s.goodbyeMessage = String(body.goodbyeMessage || '').slice(0, 2000)
                 s.offlineReplyEnabled = Boolean(body.offline); s.offlineReplyMessage = String(body.offlineMessage || '').slice(0, 2000)
+                s.dailyGreetingEnabled = body.dailyGreeting === true
+                s.dailyGreetingMessage = String(body.dailyGreetingMessage || 'Good @greeting, @user! It is @time. Have a wonderful day.').slice(0, 1500)
+                s.dailyGreetingImage = body.dailyGreetingImage !== false
                 savePanelSettings(s)
-                return json(res, 200, { ok: true, message: 'Auto reply settings saved.' })
+                return json(res, 200, { ok: true, message: 'Auto reply and daily greeting settings saved.' })
             }
             if (req.method === 'POST' && pathname === '/api/send') {
                 const body = await readBody(req); const number = cleanNumber(body.number); const message = String(body.message || '').slice(0, 4000)
