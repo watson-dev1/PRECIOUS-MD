@@ -1,0 +1,46 @@
+import { rubby } from '../lib/rubby/compat.js'
+import { normalizeNumber, resolveLidToPn } from '../lib/rubby/utils.js'
+
+let handler = async (m, { conn, sock }) => {
+  const client = conn || sock
+  if (!m.isGroup) return m.reply('❌ This command only can used in a group!')
+
+  const meta = await client.groupMetadata(m.chat)
+  const participants = meta?.participants || []
+  if (participants.length < 3) return m.reply('amount member group too few.')
+
+  const shuffled = [...participants].sort(() => 0.5 - Math.random()).slice(0, 5)
+  const mentions = []
+
+  const lines = [
+    '╭─── ୨୧ TOP PALING BUCIN ୨୧ ───╮',
+    '│ ૮₍˶ᵔ ᵕ ᵔ˶₎ა ranking member terbucin!',
+    '╰──────────────────────────────╯',
+    '',
+    `group: *${meta.subject || '-'}*`,
+    ''
+  ]
+
+  const medals = ['🥇', '🥈', '🥉', '✨', '⭐']
+  shuffled.forEach((p, idx) => {
+    const realJid = resolveLidToPn(p.id)
+    const num = normalizeNumber(realJid)
+    mentions.push(realJid)
+    const score = 100 - (idx * 6) - Math.floor(Math.random() * 5)
+    lines.push(`${medals[idx]} Top ${idx + 1}: @${num} (Kebucinan: ${score}%)`)
+  })
+
+  lines.push('')
+  lines.push('──────── ୨୧ ────────')
+  lines.push(`© ${global.botName || 'PRECIOUS-MD'} • PRECIOUS-MD`)
+
+  return await m.reply(lines.join('\n'), { mentions })
+}
+
+handler.help = ['topbucin']
+handler.tags = ['fun']
+handler.category = 'fun'
+handler.command =["topbucin"]
+handler.group = true
+
+export default rubby(handler, { command:[], category: "Fun" })

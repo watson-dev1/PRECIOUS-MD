@@ -1,0 +1,70 @@
+import { rubby } from '../lib/rubby/compat.js'
+import axios from "axios";
+
+const handler = async (m, { sock, isPremium, isOwner, reply }) => {
+	if (!isPremium && !isOwner) {
+		return reply(global.mess.vip);
+	}
+
+	if (global.mess?.wait) reply(global.mess.wait);
+	if (typeof global.react === "function") global.react(sock, m, "loading");
+
+	try {
+		const apiUrl = global.API("kyzz", "/api/nsfw/thighs", {}, "apikey");
+		const res = await axios.get(apiUrl, {
+			responseType: "arraybuffer",
+			timeout: 30000
+		});
+
+		const contentType = res.headers["content-type"] || "";
+		let mediaBuffer = null;
+		let isGif = false;
+
+		if (contentType.includes("application/json")) {
+			const jsonStr = Buffer.from(res.data).toString("utf-8");
+			const json = JSON.parse(jsonStr);
+			const imgUrl = json.url || json.result || json.image || json.data;
+			if (!imgUrl) throw new Error("URL image not found on response API.");
+			const imgRes = await axios.get(imgUrl, { responseType: "arraybuffer", timeout: 30000 });
+			mediaBuffer = Buffer.from(imgRes.data);
+			isGif = imgUrl.toLowerCase().endsWith(".gif") || imgRes.headers["content-type"]?.includes("gif");
+		} else {
+			mediaBuffer = Buffer.from(res.data);
+			isGif = contentType.includes("gif") || "thighs" === "gifs";
+		}
+
+		if (!mediaBuffer || mediaBuffer.length === 0) {
+			throw new Error("Buffer no media");
+		}
+
+		const caption = "huuuu cabulllll";
+
+		if (isGif) {
+			await sock.sendMessage(m.chat, {
+				video: mediaBuffer,
+				gifPlayback: true,
+				caption: caption
+			}, { quoted: m });
+		} else {
+			await sock.sendMessage(m.chat, {
+				image: mediaBuffer,
+				caption: caption
+			}, { quoted: m });
+		}
+
+		if (typeof global.react === "function") global.react(sock, m, "success");
+	} catch (e) {
+		console.error("[NSFW thighs ERROR]:", e.message);
+		if (typeof global.react === "function") global.react(sock, m, "error");
+		return reply("❌ Failed to fetch image NSFW. please try lagi later.");
+	}
+};
+
+handler.help = ["thighs"];
+handler.tags = ["nsfw"];
+handler.command =["thighs"];
+handler.premium = true;
+handler.limit = true;
+handler.register = true;
+
+export default rubby(handler, { command:[], category: "NSFW" })
