@@ -556,6 +556,12 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
   <div id="sessionList" class="plugins">
     <div class="muted">No additional sessions loaded.</div>
   </div>
+  <div class="toolbar" style="align-items:end;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+    <label style="flex:1;min-width:190px">Generate a PRECIOUS-MD SESSION ID<input id="sessionGeneratorPhone" placeholder="Phone number with country code" inputmode="numeric" autocomplete="tel"></label>
+    <button class="btn gold-btn" id="generateSessionId">Generate session code</button>
+  </div>
+  <div class="muted" id="sessionIdMessage" style="margin:9px 0">After linking, PRECIOUS-MD sends creds.json only to that WhatsApp account. Temporary server files are deleted.</div>
+  <div id="sessionIdResult"></div>
 </section>
 
 <section class="card" id="statusViewCenter" style="margin-top:18px">
@@ -1448,7 +1454,7 @@ $('statusViewToggle').addEventListener('change', event => saveStatusView('viewin
 $('statusReactToggle').addEventListener('change', event => saveStatusView('reacting', event.target.checked));
 
 // ============ SESSIONS ============
-async function copyPairingCode(code, button) {
+async function copyPairingCode(code, button, statusTarget = 'sessionMessage') {
   const value = String(code || '').replace(/\s+/g, '').toUpperCase();
   if (!value) return;
   try {
@@ -1471,9 +1477,9 @@ async function copyPairingCode(code, button) {
       button.disabled = true;
       setTimeout(() => { button.textContent = original || 'COPY CODE'; button.disabled = false; }, 1400);
     }
-    $('sessionMessage').textContent = 'Pairing code copied. Open WhatsApp → Linked devices → Link with phone number.';
+    $(statusTarget).textContent = 'Pairing code copied. Open WhatsApp → Linked devices → Link with phone number.';
   } catch {
-    $('sessionMessage').textContent = `Could not copy automatically. Select and copy the code manually: ${value}`;
+    $(statusTarget).textContent = `Could not copy automatically. Select and copy the code manually: ${value}`;
   }
 }
 function pairingCodeMarkup(code, id) {
@@ -1577,6 +1583,40 @@ async function createSession() {
 }
 $('addSession').addEventListener('click', createSession);
 $('refreshSessions').addEventListener('click', refreshSessions);
+
+let sessionIdPollTimer = null;
+async function pollSessionId(id) {
+  clearTimeout(sessionIdPollTimer);
+  try {
+    const status = await api(`/api/session-id/${encodeURIComponent(id)}`);
+    $('sessionIdMessage').textContent = status.message || `Session state: ${status.state}`;
+    if (['complete', 'error', 'cancelled'].includes(status.state)) return;
+    sessionIdPollTimer = setTimeout(() => pollSessionId(id), 4000);
+  } catch (error) {
+    $('sessionIdMessage').textContent = `Session status unavailable: ${error.message}`;
+  }
+}
+async function generateSessionId() {
+  const number = $('sessionGeneratorPhone').value.trim();
+  const button = $('generateSessionId');
+  if (!number) { $('sessionIdMessage').textContent = 'Enter your WhatsApp number with country code.'; return; }
+  button.disabled = true;
+  $('sessionIdResult').textContent = '';
+  $('sessionIdMessage').textContent = 'Starting a temporary, separate WhatsApp pairing connection…';
+  try {
+    const result = await api('/api/session-id', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ number })
+    });
+    $('sessionIdResult').innerHTML = `${pairingCodeMarkup(result.code, 'PRECIOUS-MD SESSION')}<p class="muted">Enter this code on the same phone number. When linking completes, creds.json will be sent to that account in WhatsApp; it is never displayed in this dashboard. Treat it like a password.</p>`;
+    $('sessionIdResult').querySelectorAll('[data-copy-pairing]').forEach(copy => copy.addEventListener('click', () => copyPairingCode(copy.getAttribute('data-copy-pairing'), copy, 'sessionIdMessage')));
+    $('sessionIdMessage').textContent = 'Pairing code ready. Waiting for you to link the device…';
+    $('sessionGeneratorPhone').value = '';
+    pollSessionId(result.id);
+  } catch (error) {
+    $('sessionIdMessage').textContent = `Could not generate a session code: ${error.message}`;
+  } finally { button.disabled = false; }
+}
+$('generateSessionId').addEventListener('click', generateSessionId);
 
 // ============ PAIRING / LOGS / BACKUP ============
 async function refreshPairing() {
