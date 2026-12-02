@@ -1,0 +1,47 @@
+import { rubby } from '../lib/rubby/compat.js'
+import { normalizeNumber, resolveLidToPn } from '../lib/rubby/utils.js'
+
+let handler = async (m, { conn, sock }) => {
+  const client = conn || sock
+  const meta = await client.groupMetadata(m.chat)
+  if (!meta) return m.reply('❌ Failed to fetch data group.')
+
+  const participants = meta.participants || []
+  const admins = participants.filter(p => p.admin === 'admin' || p.admin === 'superadmin')
+
+  if (!admins.length) return m.reply('None admin that found.')
+
+  const mentions = []
+  let text = [
+    '╭─── ୨୧ list admin group ୨୧ ───╮',
+    '│ ૮₍˶ᵔ ᵕ ᵔ˶₎ა group administrators!',
+    '╰───────────────────────────────╯',
+    '',
+    `group: *${meta.subject || '-' }*`,
+    `total admin: *${admins.length}* admin`,
+    ''
+  ]
+
+  let i = 1
+  for (const a of admins) {
+    const pnJid = resolveLidToPn(a.id)
+    const num = normalizeNumber(pnJid)
+    mentions.push(pnJid)
+    const role = a.admin === 'superadmin' ? '👑 Owner group' : '⭐ admin'
+    text.push(`${i++}. @${num} - *${role}*`)
+  }
+
+  text.push('')
+  text.push('──────── ୨୧ ────────')
+  text.push(`© ${global.botName || 'PRECIOUS-MD'} • PRECIOUS-MD`)
+
+  return await m.reply(text.join('\n'), { mentions })
+}
+
+handler.help = ['listadmin']
+handler.tags = ['group']
+handler.category = 'group'
+handler.command =["listadmin", "adminlist"]
+handler.group = true
+
+export default rubby(handler, { command:[], category: "Group" })
