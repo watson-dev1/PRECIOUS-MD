@@ -3,20 +3,10 @@ import fs from 'fs'
 import chalk from 'chalk'
 import 'dotenv/config'
 
-// PRECIOUS-MD identity and creator information
-global.ownerName = 'Watson Fourpence'
-global.ownerTitle = 'Creator & Developer of PRECIOUS-MD'
-// Permanent developer owners: do not remove these through owner-management commands.
-global.developerNumbers = Object.freeze(['263781330745', '263789622747'])
-global.ownerNumbers = global.developerNumbers
-global.ownerNumber = process.env.OWNER_NUMBER || global.developerNumbers[0]
-global.creatorName = 'Watson Fourpence'
-global.creatorAge = 22
-global.creatorCountry = 'Zimbabwe'
-global.creatorInterests = ['coding', 'software development', 'WhatsApp automation']
+global.ownerName = 'watsonxd'
+global.ownerTitle = 'Zimbabwe guy'
+global.ownerNumber = '263781340745'
 global.botName = 'PRECIOUS-MD'
-global.botPoweredBy = 'Watson XD'
-global.botDescription = 'A WhatsApp automation assistant created by Watson Fourpence.'
 global.repo = 'https://github.com/watson-dev1/PRECIOUS-MD'
 
 global.botMessage = {
@@ -28,7 +18,7 @@ global.botMessage = {
 }
 global.stickerPack = {
     packname: 'PRECIOUS-MD',
-    author: 'Watson Fourpence'
+    author: 'watsonxd'
 }
 
 const envBoolean = (name, fallback = false) => {
@@ -63,18 +53,14 @@ global.settingsDefaults = {
     autoRecordType: envBoolean('AUTO_RECORD_TYPE')
 }
 
-// ─── Status automation (handled ONLY in lib/events/statuslistener.js) ───
-// Set AUTO_STATUS_VIEW to true to view contacts' WhatsApp statuses,
-// or false to disable automatic status viewing.
-// Set AUTO_STATUS_REACT to true/false to control automatic status reactions.
-// Environment variables with the same names override these defaults.
+// Status automation (handled by lib/events/statuslistener.js and exposed by index.js).
+// Set AUTO_STATUS_VIEW=false to stop automatically viewing contacts' statuses.
+// Set AUTO_STATUS_REACT=false to stop automatically reacting to contacts' statuses.
+// These values are read at runtime, so updating config.js and restarting/reloading
+// the bot changes the behaviour without editing index.js.
 global.AUTO_STATUS_VIEW = envBoolean('AUTO_STATUS_VIEW', true)
 global.AUTO_STATUS_REACT = envBoolean('AUTO_STATUS_REACT', true)
-
-// ─── Owner react (handled in lib/events/autoreact.js) ───
-// OWNER_REACT = true -> the bot reacts to the messages you send from its own account
-global.OWNER_REACT = envBoolean('OWNER_REACT', false)
-global.OWNER_REACT_EMOJI = process.env.owner_react_emojie?.trim() || '💛'
+global.AUTO_STATUS_REACT_EMOJIS = envEmojis('AUTO_STATUS_REACT_EMOJIS', ['🥰', '🙃', '😙', '🫠', '🥰', '🤪', '🤗'])
 
 const file = fileURLToPath(import.meta.url)
 global.session = process.env.SESSION_ID || ''

@@ -14,7 +14,6 @@ import './config.js'
 import { cacheMessage } from './lib/media-cache.js'
 import { checkRate } from './lib/ratelimit.js'
 import { recordCommand, getCmdStats } from './lib/cmdstats.js'
-import { getFeature, setFeature } from './lib/featurestore.js'
 
 suppressSignalLogs()
 
@@ -336,21 +335,16 @@ function extractCommandFromMessage(m) {
                 if (flow.paramsJson) {
                     try {
                         const params = JSON.parse(flow.paramsJson)
-                        body = params.id || params.rowId || params.buttonId || params.selectedId ||
-                            params.selectedRowId || params.selectedButtonId || params.button_id ||
-                            params.selected_id || params.index || ''
-                    } catch {
-                        // Some Baileys forks expose the selected command as a plain string.
-                        body = typeof flow.paramsJson === 'string' && flow.paramsJson.startsWith('.')
-                            ? flow.paramsJson
-                            : (flow.name || '')
-                    }
+                        // WhatsApp list/category selections use selectedRowId on some
+                        // Baileys versions, while quick replies commonly use id.
+                        body = params.id || params.buttonId || params.selectedButtonId ||
+                            params.rowId || params.selectedRowId || params.selectedId || params.index || ''
+                    } catch { body = flow.name || '' }
                 } else body = flow.name || ''
                 isButtonResponse = true
-            } else if (inter.buttonReply) { body = inter.buttonReply.selectedButtonId || ''; isButtonResponse = true }
-            else if (inter.singleSelectReply) { body = inter.singleSelectReply.selectedRowId || ''; isButtonResponse = true }
+            } else if (inter.buttonReply) { body = inter.buttonReply.selectedButtonId || inter.buttonReply.selectedId || ''; isButtonResponse = true }
+            else if (inter.singleSelectReply) { body = inter.singleSelectReply.selectedRowId || inter.singleSelectReply.rowId || ''; isButtonResponse = true }
         } else if (content.listResponseMessage?.singleSelectReply) {
-            // Legacy/native list menus report the selected row ID here, not in m.text.
             body = content.listResponseMessage.singleSelectReply.selectedRowId || ''
             isButtonResponse = true
         } else if (content.templateButtonReplyMessage) { body = content.templateButtonReplyMessage.selectedId || ''; isButtonResponse = true }
@@ -395,10 +389,6 @@ export default async function handleMessage(waClient, m) {
             console.log(chalk.cyan('CMD ') + chalk.yellow(`${global.prefix || ''}${command}`) + chalk.white(` from `) + chalk.green(m.sender) + chalk.white(` (${from})`) + (extra ? chalk.magenta(` ${extra}`) : ''))
         }
         const checkAccess = handler => {
-            if (handler.developer && !m.isDeveloper) {
-                if (!handler.silentDeny) notifReply('This command is reserved for the PRECIOUS-MD developer.').catch(() => {})
-                return true
-            }
             const permissions = [
                 ['group', m.isGroup, global.botMessage?.group],
                 ['private', m.isDM, global.botMessage?.private],
@@ -875,10 +865,6 @@ function savePanelSettings(value) {
     fs.renameSync(tmp, settingsPath)
 }
 function cleanNumber(value) { return String(value || '').replace(/\D/g, '').slice(0, 15) }
-function isDeveloperNumber(value) {
-    const number = cleanNumber(value)
-    return number.length >= 7 && (global.developerNumbers || []).some(item => cleanNumber(item) === number)
-}
 function json(res, status, data) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
     res.end(JSON.stringify(data))
@@ -1108,7 +1094,8 @@ const server = http.createServer(async (req, res) => {
                 status: botConnected ? 'Online' : (manuallyStopped ? 'Stopped' : 'Offline'),
                 connected: botConnected,
                 mode: global.botMode || 'public',
-                uptime: Math.floor(process.uptime())
+                uptime: Math.floor(process.uptime()),
+                statusView: global.AUTO_STATUS_VIEW === true
             })
         }
         // --- authenticated API ---
@@ -1129,7 +1116,8 @@ const server = http.createServer(async (req, res) => {
                         owner: global.ownerName || 'Watson Fourpence',
                         connected: botConnected,
                         connection: botConnected ? 'open' : 'closed',
-                        mode: global.botMode || 'public'
+                        mode: global.botMode || 'public',
+                        statusView: global.AUTO_STATUS_VIEW === true
                     },
                     plugins: { files: cachedPluginFileCount, commands: cachedCommandCount, plugins: pluginCache.size, categories },
                     system: { uptime: Math.floor(process.uptime()) },
@@ -1192,31 +1180,6 @@ const server = http.createServer(async (req, res) => {
                     cpu: process.cpuUsage(),
                     memory: { heapUsed: mem.heapUsed, heapTotal: mem.heapTotal, rss: mem.rss },
                     uptime: Math.floor(process.uptime())
-                })
-            }
-            // WhatsApp status automation (settings are persisted in the feature store).
-            if (req.method === 'GET' && pathname === '/api/status-view') {
-                return json(res, 200, {
-                    viewing: getFeature('autoStatusView', global.AUTO_STATUS_VIEW === true),
-                    reacting: getFeature('autoStatusReact', global.AUTO_STATUS_REACT === true),
-                    autoSave: getFeature('autoSaveStatus', false),
-                    antiDelete: getFeature('antiDeleteStatus', false),
-                    ignoredContacts: getFeature('statusIgnore', []).length,
-                    allowedContacts: getFeature('statusOnly', []).length,
-                    connected: botConnected,
-                    updatedAt: new Date().toISOString()
-                })
-            }
-            if (req.method === 'PATCH' && pathname === '/api/status-view') {
-                const body = await readBody(req, 4096)
-                const allowed = { viewing: 'autoStatusView', reacting: 'autoStatusReact' }
-                for (const [field, key] of Object.entries(allowed)) {
-                    if (typeof body[field] === 'boolean') setFeature(key, body[field])
-                }
-                return json(res, 200, {
-                    ok: true,
-                    viewing: getFeature('autoStatusView', global.AUTO_STATUS_VIEW === true),
-                    reacting: getFeature('autoStatusReact', global.AUTO_STATUS_REACT === true)
                 })
             }
             // logs
@@ -1528,17 +1491,15 @@ const server = http.createServer(async (req, res) => {
             }
             if (req.method === 'DELETE' && pathname === '/api/owners') {
                 const body = await readBody(req, 4096); const number = cleanNumber(body.number)
-                if (isDeveloperNumber(number)) return json(res, 403, { error: 'Permanent developer owners cannot be removed.' })
                 const file = path.join(__dirname, 'database', 'owner.json'); let owners = []
                 try { owners = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
-                owners = owners.filter(x => cleanNumber(String(x).split('@')[0]) !== number)
+                owners = owners.filter(x => cleanNumber(String(x).split('@')[0]) !== number && cleanNumber(String(x).split('@')[0]) !== '263781330745')
                 fs.writeFileSync(file, JSON.stringify(owners, null, 2))
-                return json(res, 200, { ok: true, message: 'Temporary owner removed.' })
+                return json(res, 200, { ok: true, message: 'Sudo owner removed (primary owner is protected).' })
             }
             if (req.method === 'POST' && pathname === '/api/users/admin') {
                 const body = await readBody(req, 4096); const number = cleanNumber(body.number)
                 if (number.length < 7) return json(res, 400, { error: 'Valid number required.' })
-                if (isDeveloperNumber(number)) return json(res, 409, { error: 'This number already has permanent developer access.' })
                 if (!panelDb.sudo.includes(number)) panelDb.sudo.push(number)
                 savePanelDb()
                 const ownerFile = path.join(__dirname, 'database', 'owner.json'); let owners = []
@@ -1549,11 +1510,10 @@ const server = http.createServer(async (req, res) => {
             }
             if (req.method === 'POST' && pathname === '/api/users/remove-admin') {
                 const body = await readBody(req, 4096); const number = cleanNumber(body.number)
-                if (isDeveloperNumber(number)) return json(res, 403, { error: 'Permanent developer owners cannot be removed.' })
                 panelDb.sudo = panelDb.sudo.filter(n => n !== number); savePanelDb()
                 const ownerFile = path.join(__dirname, 'database', 'owner.json'); let owners = []
                 try { owners = JSON.parse(fs.readFileSync(ownerFile, 'utf8')) } catch {}
-                owners = owners.filter(x => cleanNumber(String(x).split('@')[0]) !== number)
+                owners = owners.filter(x => cleanNumber(String(x).split('@')[0]) !== number && cleanNumber(String(x).split('@')[0]) !== '263781330745')
                 fs.writeFileSync(ownerFile, JSON.stringify(owners, null, 2))
                 return json(res, 200, { ok: true, message: 'Bot sudo/admin access removed.' })
             }
@@ -1653,15 +1613,11 @@ const server = http.createServer(async (req, res) => {
             }
             if (req.method === 'GET' && pathname === '/api/owners') {
                 let owners = []; try { owners = JSON.parse(fs.readFileSync(path.join(__dirname, 'database', 'owner.json'), 'utf8')) } catch {}
-                const developerNumbers = [...new Set((global.developerNumbers || []).map(cleanNumber).filter(Boolean))]
-                const temporaryOwners = owners.map(x => typeof x === 'string' ? x.split('@')[0] : String(x))
-                    .filter(x => !isDeveloperNumber(x))
-                return json(res, 200, { owners: temporaryOwners, developers: developerNumbers })
+                return json(res, 200, { owners: owners.map(x => typeof x === 'string' ? x.split('@')[0] : String(x)) })
             }
             if (req.method === 'POST' && pathname === '/api/owners') {
                 const body = await readBody(req, 4096); const number = cleanNumber(body.number)
                 if (number.length < 7) return json(res, 400, { error: 'Valid owner number required.' })
-                if (isDeveloperNumber(number)) return json(res, 409, { error: 'This number already has permanent developer access.' })
                 const file = path.join(__dirname, 'database', 'owner.json'); let owners = []
                 try { owners = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
                 if (!owners.some(x => cleanNumber(String(x).split('@')[0]) === number)) owners.push(number)
