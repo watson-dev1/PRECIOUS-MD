@@ -425,6 +425,106 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
 .status-live {display:inline-flex;gap:8px;align-items:center;color:var(--green);font-size:12px}
 @media(max-width:760px){.avatar-layout{grid-template-columns:1fr}.avatar-preview{width:min(78vw,320px)}}
 
+
+/* Project Galaxy 6.3 • Aurora glass interface */
+:root {
+  color-scheme: dark;
+  --bg:#070a11;
+  --panel:rgba(16,22,35,.82);
+  --panel2:rgba(18,27,43,.92);
+  --line:rgba(155,178,224,.17);
+  --muted:#9caac3;
+  --gold:#ffe08a;
+  --green:#6df2c1;
+  --red:#ff8299;
+  --blue:#8ddcff;
+  --violet:#b69cff;
+  --mint:#76f5d2;
+  --shadow:0 22px 68px rgba(0,0,0,.38);
+}
+html { scroll-behavior:smooth; scroll-padding-top:90px }
+body {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 12% -8%,rgba(46,195,169,.19),transparent 34%),
+    radial-gradient(ellipse at 92% 2%,rgba(138,102,241,.2),transparent 36%),
+    radial-gradient(ellipse at 54% 70%,rgba(35,102,153,.12),transparent 44%),
+    #070a11;
+  color:#f1f5ff;
+  letter-spacing:.005em;
+}
+body:before {content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;background-image:radial-gradient(#d9e5ff 0.65px,transparent .75px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+.wrap {width:min(1440px,94%);padding:24px 0 70px}
+.top {margin-bottom:20px}
+.brand {gap:15px}
+.logo,.login-logo {position:relative;overflow:hidden;background:linear-gradient(140deg,#b8ffe7,#76d8d4 38%,#9c82f6 100%);color:#101120;box-shadow:0 10px 42px rgba(107,232,210,.24),inset 0 1px 0 #ffffffa8;border:1px solid #d8fff294}
+.logo {border-radius:19px;width:60px;height:60px;font-size:27px}
+.logo:after,.login-logo:after {content:"";position:absolute;inset:-50% 55% 35% -25%;transform:rotate(30deg);background:linear-gradient(90deg,transparent,#ffffffa8,transparent);pointer-events:none}
+h1 {font-size:clamp(24px,4vw,35px);letter-spacing:.015em;text-shadow:0 0 26px #99f3df35}
+.sub {color:#9bb8cc;letter-spacing:.16em}
+.status {border-color:#75e8cf35;background:rgba(14,24,36,.7);box-shadow:inset 0 1px 0 #ffffff0a}
+.navbar {display:flex;gap:7px;flex-wrap:wrap;padding:9px;margin:0 0 20px;border:1px solid var(--line);border-radius:18px;background:rgba(10,15,25,.76);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.navbar a {border:1px solid transparent;border-radius:11px;color:#aab7ce;padding:9px 12px;font-size:12px;transition:all .2s ease}
+.navbar a:hover,.navbar a.active {color:#e9fff8;border-color:#7fe8d236;background:linear-gradient(120deg,#72e4cf1d,#a690ed1c);box-shadow:inset 0 1px #ffffff0b}
+.hero,.card,.plugin,.login-card {border-color:var(--line);background:linear-gradient(145deg,rgba(20,28,44,.89),rgba(12,17,28,.9));box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.hero {padding:clamp(22px,4vw,38px);border-radius:26px;background:radial-gradient(ellipse at 85% 5%,#b08cff20,transparent 40%),linear-gradient(125deg,#102b2c,#151a2b 60%,#20182e);border-color:#86e4d12b}
+.hero h2 {font-size:clamp(24px,4.5vw,38px);letter-spacing:-.035em;line-height:1.16;margin:10px 0}
+.hero .label {color:#9df7df}
+.grid {gap:14px}
+.card {border-radius:19px;padding:19px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card:hover,.plugin:hover {transform:translateY(-2px);border-color:#91e6d82e;box-shadow:0 26px 68px #0006}
+.metric {font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
+.label {color:#94a4c0;letter-spacing:.15em;font-size:10px}
+.section {margin-top:30px}
+.section h3,.card h3 {letter-spacing:-.015em}
+.btn,input,select,textarea {border-color:#a2b9e327;background:rgba(11,17,29,.75);border-radius:12px;color:#f2f5ff;transition:border-color .18s,box-shadow .18s,transform .18s}
+.btn {padding:10px 14px;color:#dbe7fa}
+.btn:hover {border-color:#91eadb8a;box-shadow:0 0 0 3px #79e5d11a;transform:translateY(-1px)}
+.btn.gold-btn {background:linear-gradient(130deg,#b6ffe1,#87d9dd 46%,#b29afa);color:#101420;border:1px solid #d4fff37a;box-shadow:0 10px 26px #6adac52a}
+input:focus,select:focus,textarea:focus {outline:none;border-color:#87e5d2;box-shadow:0 0 0 3px #73e7cc1c}
+.setting-item {background:linear-gradient(145deg,#111a29,#0c121e);border-color:#9bb4d31c;border-radius:16px;padding:16px}
+.setting-item small,.muted {color:#9caac3}
+.setting-toggle input[type="checkbox"]:checked {background:linear-gradient(90deg,#47d8bb,#9c91f1);border-color:#9ef2dd}
+.setting-toggle input[type="checkbox"]::after {box-shadow:0 1px 5px #0007}
+.bar {background:#253043}
+.bar-fill {background:linear-gradient(90deg,#60e3c4,#9f8df5,#ffd982)}
+.pairing-panel,.pairing-code,.plugin,.info-row,.log-line {border-color:#9bb4d31c;background:rgba(11,17,29,.74);border-radius:14px}
+.pairing-panel {background:linear-gradient(140deg,#74e0cb13,#a88cf018)}
+.tag {color:#bcefe4;border-color:#78e1ce35;background:#69dfc30d}
+.settings-message {border-radius:13px;background:#111b2a;border-color:#9ab3d11c}
+.status-live {padding:7px 10px;border-radius:999px;border:1px solid #6df2c135;background:#6df2c10b}
+#statusViewCenter {position:relative;overflow:hidden;border-color:#70e5d32c;background:radial-gradient(ellipse at 100% 0,#9f8bf31a,transparent 46%),linear-gradient(145deg,#101d2aee,#111523ee)}
+#statusViewCenter .setting-item {min-height:106px}
+#statusViewCenter .metric {font-variant-numeric:tabular-nums}
+.login-screen {background:radial-gradient(ellipse at 50% 0,#55d8bd20,transparent 38%),radial-gradient(ellipse at 80% 85%,#9578ed20,transparent 44%),#070a11}
+.login-card {border-radius:25px;border-color:#82e8d535}
+.login-logo {border-radius:21px}
+.login-card h2 {letter-spacing:.02em}
+.login-button {min-height:47px;letter-spacing:.08em}
+footer {color:#8c9ab3}
+@keyframes galaxyPulse {0%,100%{box-shadow:0 0 0 0 #75e5d100}50%{box-shadow:0 0 0 5px #75e5d10e}}
+.dot.on {animation:galaxyPulse 2.6s ease-in-out infinite}
+@media(max-width:800px) {
+  .wrap {width:min(100% - 28px,700px);padding-top:15px}
+  .navbar {position:relative;top:auto;gap:5px;padding:7px}
+  .navbar a {padding:8px 10px;font-size:11px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero {border-radius:21px}
+}
+@media(max-width:520px) {
+  .top {align-items:flex-start}
+  .top>.toolbar {width:100%;justify-content:space-between}
+  .logo {width:51px;height:51px;border-radius:16px}
+  .navbar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .navbar a {text-align:center}
+  .grid,.two,.settings-grid,.plugins {grid-template-columns:1fr}
+  .card {padding:16px}
+  .hero .muted {line-height:1.8}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 
@@ -433,7 +533,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
-    <div class="login-logo">P</div>
+    <div class="login-logo">✦</div>
     <h2>PRECIOUS-MD</h2>
     <div class="sub">SECURE CONTROL CENTER</div>
     <p>Enter your dashboard password to access your WhatsApp bot management panel.</p>
@@ -446,7 +546,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
       <div class="login-error" id="loginError" role="alert"></div>
     </form>
     <div class="login-footer">
-      Created by Watson Fourpence<br>PROJECT GALAXY · VERSION 6.2
+      Created by Watson Fourpence<br>PROJECT GALAXY · AURORA EDITION
     </div>
   </div>
 </div>
@@ -456,7 +556,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
 
 <header class="top">
   <div class="brand">
-    <div class="logo">P</div>
+    <div class="logo">✦</div>
     <div>
       <h1>PRECIOUS-MD</h1>
       <div class="sub">PROJECT GALAXY · BEYOND HUMAN TECHNOLOGY</div>
@@ -480,7 +580,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
   <a href="#cronCenter" data-nav>Scheduled</a>
   <a href="#liveLogs" data-nav>Live logs</a>
   <a href="#settingsCenter" data-nav>Settings</a>
-  <a href="#statusViewCenter" data-nav>Status view</a>
+  <a href="#statusViewCenter" data-nav>✨ Status</a>
   <a href="#profileStudio" data-nav>Profile studio</a>
   <a href="#welcomeCenter" data-nav>Welcome</a>
   <a href="#pluginCenter" data-nav>Plugins</a>
@@ -488,7 +588,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
 </nav>
 
 <section class="hero" id="overview">
-  <div class="label gold">👽 PROJECT GALAXY · VERSION 6.2</div>
+  <div class="label gold">👽 PROJECT GALAXY · AURORA EDITION</div>
   <h2>PRECIOUS-MD <span class="gold">Beyond Human Technology.</span></h2>
   <div class="muted">NEURAL CORE · Intelligence &nbsp;|&nbsp; GALAXY ENGINE · Automation &nbsp;|&nbsp; QUANTUM HUB · Plugins &nbsp;|&nbsp; DEFENSE MATRIX · Security</div>
   <div class="toolbar" style="margin-top:17px">
@@ -561,7 +661,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
 
 <section class="card" id="statusViewCenter" style="margin-top:18px">
   <div class="section" style="margin-top:0">
-    <div><h3>WhatsApp status view</h3><small class="muted">Control automatic status views and reactions. Status media is never shown in this panel.</small></div>
+    <div><h3>✨ Status command center</h3><small class="muted">Control automatic status views and reactions. Status media is never shown in this panel.</small></div>
     <button class="btn" id="refreshStatusView">↻ Refresh</button>
   </div>
   <div class="settings-grid">

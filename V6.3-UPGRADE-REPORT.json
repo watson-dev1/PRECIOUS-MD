@@ -1,0 +1,44 @@
+{
+  "release": "PRECIOUS-MD V6.3.0",
+  "source": "User-provided PRECIOUS-MD-main.zip",
+  "date": "2026-12-09",
+  "changes": [
+    {
+      "area": "Dashboard redesign",
+      "details": "Refreshed the complete dashboard with an Aurora glass visual system, responsive navigation and cards, updated controls, softer gradients, accessible reduced-motion behavior, and refreshed status-center presentation. Both root index.html and served public/index.html are synchronized."
+    },
+    {
+      "area": "Status view",
+      "details": "Status-view receipts now try participantAlt (normally the alternate phone-number JID) before participant and the resolved poster JID. The event handler waits 350 ms before acting to leave a short window for status-removal updates. Existing automatic view and reaction settings and statusJidList reaction behavior remain."
+    }
+  ],
+  "validation": [
+    {
+      "test": "npm test",
+      "result": "Passed"
+    },
+    {
+      "test": "node --check all project JavaScript files",
+      "result": "Passed"
+    },
+    {
+      "test": "Status-event mock",
+      "result": "Passed; alternate phone JID preferred, read receipt and status reaction dispatched"
+    },
+    {
+      "test": "Dashboard mirror and markup",
+      "result": "Passed; public and root copies match, 125 unique element IDs, inline JavaScript parses, status controls remain present"
+    },
+    {
+      "test": "Live WhatsApp session",
+      "result": "Not tested; the bot was not authenticated to a WhatsApp account in this environment"
+    }
+  ],
+  "release_exclusions": [
+    "node_modules",
+    "real .env files",
+    "WhatsApp session/authentication data",
+    "generated runtime feature/security databases",
+    "temporary test files"
+  ]
+}

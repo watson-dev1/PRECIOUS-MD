@@ -1,6 +1,6 @@
-# PRECIOUS-MD V6.2 — Project Galaxy
+# PRECIOUS-MD V6.3 — Project Galaxy
 
-**Beyond Human Technology.** A modular WhatsApp multi-device bot built with Node.js and Baileys. V6.2 preserves the V6.1 bot and adds member-profile welcome cards, more reliable status receipts, and replacements for several Kyzz-backed utilities.
+**Beyond Human Technology.** A modular WhatsApp multi-device bot built with Node.js and Baileys. V6.3 refreshes the dashboard with an Aurora glass interface and improves status-read receipts. It retains V6.2 member-profile welcome cards and replacements for several Kyzz-backed utilities.
 
 > Plugin commands depend on their configured providers, WhatsApp permissions, and third-party services. Static checks do not prove that every external service or command works live.
 
@@ -19,7 +19,12 @@
 
 These patterns—member ranks and group moderation in particular—also appear in other published Baileys bot projects. Baileys documents group operations and message events, but it is an unofficial WhatsApp Web protocol client; use the account responsibly and avoid bulk or unsolicited messaging. [Baileys documentation](https://baileys.wiki/) [Example Baileys bot feature list](https://github.com/jacktheboss220/WhatsAppBotMultiDevice)
 
-## V6.2 welcome, status, and API changes
+## V6.3 dashboard and status update
+
+- The dashboard uses a responsive Aurora glass design with clearer navigation, consistent cards and controls, and updated status controls. The served dashboard is `public/index.html`; `index.html` is kept in sync.
+- Status views now try the alternate phone-number participant JID first, then the original participant and resolved poster JID. The handler waits 350 ms for a removal update before sending a receipt. Status viewing still requires an authenticated, connected WhatsApp session.
+
+## V6.2 welcome and API changes
 
 - New group welcomes render a local profile card using the joining member’s WhatsApp profile image when available. The card includes their name, group name, group description, and member count. If the profile picture is unavailable, the card uses initials. Welcome templates now support `{name}`, `{number}`, `{bio}`, and `{description}` as well as the previous `{user}`, `{group}`, and `{count}` tokens.
 - Automatic status view and reaction default to ON. The status view receipt now tries both participant JID variants. Use `.statusview on|off` and `.statusreact on|off` as the owner. Baileys status events still require a working authenticated WhatsApp session.

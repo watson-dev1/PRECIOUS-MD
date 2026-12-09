@@ -1,6 +1,6 @@
 {
   "name": "precious-md",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "author": "watsonxd",
   "type": "module",
   "main": "index.js",
@@ -38,5 +38,5 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "description": "PRECIOUS-MD v6.2 \u2014 Project Galaxy WhatsApp multi-device bot"
+  "description": "PRECIOUS-MD v6.3 — Project Galaxy WhatsApp multi-device bot with Aurora dashboard"
 }
