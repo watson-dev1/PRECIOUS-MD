@@ -1,0 +1,36 @@
+{
+  "version": "6.0.0",
+  "identity": {
+    "name": "PRECIOUS-MD",
+    "project": "PROJECT GALAXY",
+    "tagline": "BEYOND HUMAN TECHNOLOGY",
+    "systems": ["NEURAL CORE — Intelligence", "GALAXY ENGINE — Automation", "QUANTUM HUB — Plugins", "DEFENSE MATRIX — Security"]
+  },
+  "source_basis": "User-provided PRECIOUS-MD-v5.0.0.zip",
+  "preserved": [
+    "Existing command/plugin tree (437 plugin files)",
+    "Existing five-minute bounded duplicate-message detection",
+    "Existing owner/admin/group/private command restrictions",
+    "Existing plugin loader, WhatsApp lifecycle, integrations and dashboard features"
+  ],
+  "implemented": [
+    "Dashboard permission override API and UI; configured role can only strengthen source-defined command access",
+    "Append-only local audit stream for dashboard auth, command decisions and permission updates, retaining bounded records",
+    "Dashboard bearer sessions now expire after 30 minutes idle or 12 hours absolute and are capped at five active sessions",
+    "Rate-limit caches now use incremental expiry and bounded eviction rather than clearing all recent users at once",
+    "Project Galaxy V6 identity applied to package metadata, dashboard, bot menu and documentation"
+  ],
+  "validation": {
+    "javascript_syntax_and_json_check": "passed (npm test)",
+    "live_whatsapp_or_provider_tests": false,
+    "all_plugin_integrations_claimed_verified": false,
+    "dashboard_inline_javascript_syntax": "passed for root and served dashboard copies",
+    "permission_role_unit_cases": "passed (5 cases)",
+    "plugin_files_retained": 437
+  },
+  "security_notes": [
+    "Dashboard and bot must be deployed behind HTTPS when remotely reachable",
+    "Audit records reside locally and are not remotely immutable",
+    "Permission overrides are stricter-only; original plugin permissions cannot be downgraded"
+  ]
+}

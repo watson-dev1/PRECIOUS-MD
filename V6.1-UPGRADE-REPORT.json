@@ -1,0 +1,44 @@
+{
+  "version": "6.1.0",
+  "base_source": "User-provided PRECIOUS-MD-v6.0.zip",
+  "feature_sources_reviewed": [
+    "https://baileys.wiki/",
+    "https://github.com/jacktheboss220/WhatsAppBotMultiDevice",
+    "https://github.com/Sidhanth-Mandal/Whatsapp-Content-Classification-and-Moderation-Bot",
+    "https://developers.facebook.com/documentation/business-messaging/whatsapp/messaging-limits"
+  ],
+  "implemented": [
+    {
+      "feature": "Cross-chat AFK status",
+      "commands": ["afk", "back", "unafk"],
+      "details": "Persistent per-user state, reason text, group mention notices throttled to once per five minutes per chat/target set, automatic return detection."
+    },
+    {
+      "feature": "Group activity ranking",
+      "commands": ["groupactivity", "grouprank", "topchat"],
+      "details": "Ranks up to ten group members by existing message counts for all time, today, or the last seven days. Daily counts are retained for 14 days and begin accumulating after upgrade."
+    },
+    {
+      "feature": "DM feedback and owner reply",
+      "commands": ["feedback", "suggest", "feedbackreply"],
+      "details": "User-initiated private note to configured owner; owner-only private reply command; message length caps and sender cooldown."
+    }
+  ],
+  "preserved": [
+    "All 437 plugin files from the supplied V6 archive; four new command plugin files were added.",
+    "Existing global economy leaderboard commands were not replaced; group ranking uses distinct command names.",
+    "Existing security, plugins, WhatsApp session lifecycle, and dashboard features."
+  ],
+  "validation": {
+    "npm_test": "passed",
+    "syntax_json_scan": "passed",
+    "dashboard_inline_script_checks": "passed",
+    "feedback_routing_smoke_test": "passed",
+    "group_activity_ordering_smoke_test": "passed",
+    "live_whatsapp_session_test": false
+  },
+  "notes": [
+    "Baileys is an unofficial WhatsApp Web protocol library; this package does not claim official WhatsApp Business Platform group-bot support.",
+    "No external repository source code was copied."
+  ]
+}

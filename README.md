@@ -1,179 +1,69 @@
-```
-DON'T FORGET to FORK 🍴 & STAR 🌟 OUR REPO🫠
-```
----
+# PRECIOUS-MD V6.2 — Project Galaxy
 
-> **CURRENT BOT VERSION ➜ `v2.0.0 ⚡`**
----
+**Beyond Human Technology.** A modular WhatsApp multi-device bot built with Node.js and Baileys. V6.2 preserves the V6.1 bot and adds member-profile welcome cards, more reliable status receipts, and replacements for several Kyzz-backed utilities.
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Black+Ops+One&size=50&pause=1000&color=1BAFBAFF&center=true&width=1200&height=100&lines=HEY%20DEAR%20WELCOME;TOO%20PRECIOUS-MD%20BOT%20REPO;MULTI%20DEVICE%20WHATSAPP%20BOT;CREATED%20BY%20WATSON%20DEV1" alt="Typing SVG" />
-</a>
+> Plugin commands depend on their configured providers, WhatsApp permissions, and third-party services. Static checks do not prove that every external service or command works live.
 
+## Galaxy systems
 
-<p align="center">
-  <a href="https://chat.whatsapp.com/E8STWOsLagiLgzAkhhliyQ">
-    <img alt=Support weight="10" src="https://raw.githubusercontent.com/watson-dev1/PRECIOUS-MD/main/lib/precious-md.jpg"> 
-    </p>
-<p align="center"> 
-    </p>
-<p align="center">
-  <a aria-label="Join our chats" href="https://chat.whatsapp.com/E8STWOsLagiLgzAkhhliyQ" target="_blank">
-    <img alt="whatsapp" src="https://img.shields.io/badge/Join Group chat-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" />
-    <a align="center">
-  <a aria-label="Follow Channel" href="https://whatsapp.com/channel/0029VaXaqHII1rcmdDBBsd3g" target="_blank">
-    <img alt="whatsapp" src="https://img.shields.io/badge/Follow Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" />
-</a>
-<a aria-label="Chat me" href="https://github.com/watson-dev1/PRECIOUS-MD" target="_blank">
-    <img alt="telegram" src="https://img.shields.io/badge/Telegram Group-24A1DE?style=for-the-badge&logo=telegram&logoColor=white" />
-  </a>
-</p>  
-   
- ---
-## FIRST FORK THE REPOSITORY
-` CLICK THE FORK BUTTON BELOW `
+- **NEURAL CORE — Intelligence:** existing chatbot and AI integrations (provider-dependent).
+- **GALAXY ENGINE — Automation:** existing scheduled tasks, events, and automation plugins.
+- **QUANTUM HUB — Plugins:** existing modular plugin system and hot reload.
+- **DEFENSE MATRIX — Security:** owner/admin command checks, duplicate message suppression, rate limiting, dashboard auth/session protection, permission overrides, and audit records.
 
-<a href="https://github.com/watson-dev1/PRECIOUS-MD"><img title="PRECIOUS-MD" src="https://img.shields.io/badge/FORK-BOT%20REPO-h?color=indigo&style=for-the-badge&logo=stackshare"></a>
-  
-## GET SESSION ID BELOW
-> **from PAIRING WEB**
+## V6.1 group and DM features retained in V6.2
 
-<a href='https://github.com/watson-dev1/PRECIOUS-MD' target="_blank">
-  <img alt='Pairing Code' src='https://img.shields.io/badge/Get%20Pairing%20Code-orange?style=for-the-badge&logo=opencv&logoColor=black'/>
-</a>
-<br> 
+- `.afk [reason]` marks the caller away from either a DM or group. Mentions in groups receive a rate-limited AFK notice. A normal message or `.back` clears the status.
+- `.groupactivity [all|today|week]` shows the ten most active members in the current group. Daily totals are retained for 14 days. Short-range history starts accumulating after this update. `.grouprank` and `.topchat` are aliases.
+- `.feedback <message>` sends a private suggestion to the configured owner. `.feedbackreply <number> <message>` lets only the owner reply privately. Feedback is limited to 1,500 characters and a 60-second sender cooldown.
 
+These patterns—member ranks and group moderation in particular—also appear in other published Baileys bot projects. Baileys documents group operations and message events, but it is an unofficial WhatsApp Web protocol client; use the account responsibly and avoid bulk or unsolicited messaging. [Baileys documentation](https://baileys.wiki/) [Example Baileys bot feature list](https://github.com/jacktheboss220/WhatsAppBotMultiDevice)
 
-## DEPLOYMENT METHODS
-- Add your session ID to SESSION_ID in the .env or config.js file.
-- Edit the .env file according to your preferences.
+## V6.2 welcome, status, and API changes
 
-Automation defaults can also be set as environment variables on your host. Boolean values accept `true`/`false` (also `1`/`0`, `yes`/`no`, or `on`/`off`). A value saved later by an owner command takes precedence on future restarts.
+- New group welcomes render a local profile card using the joining member’s WhatsApp profile image when available. The card includes their name, group name, group description, and member count. If the profile picture is unavailable, the card uses initials. Welcome templates now support `{name}`, `{number}`, `{bio}`, and `{description}` as well as the previous `{user}`, `{group}`, and `{count}` tokens.
+- Automatic status view and reaction default to ON. The status view receipt now tries both participant JID variants. Use `.statusview on|off` and `.statusreact on|off` as the owner. Baileys status events still require a working authenticated WhatsApp session.
+- `.currency` and `.kurs` use a keyless public exchange-rate service. `.crypto` shows Coinbase spot conversion rates. `.cekip` / `.whoisip` use ipwho.is. `.qrcode` / `.qr` and `.hasher` now run locally.
+- Direct requests to the Kyzz status page, docs, and a sample API endpoint returned HTTP 502 in the build environment. No working replacement was found for 57 other Kyzz-dependent plugins. Their source is preserved under `disabled-plugins/kyzz-api/` but is not loaded as bot commands. Their command names and files are listed in `V6.2-UPGRADE-REPORT.json`.
 
-Set the chatbot mode with `.chatbot dm`, `.chatbot group`, `.chatbot all`, `.chatbot mention`, or `.chatbot off`. `dm` answers in private chats, `group` answers every group message, `all` answers in DMs and groups, and `mention` answers in groups only when the bot is mentioned or someone replies to a bot message. Quoted text is included as context.
+## Requirements and install
 
-```env
-CHATBOT_MODE=off
-AUTO_STATUS_VIEW=true
-AUTO_STATUS_REACT=true
-AUTO_REACT=false
-AUTO_REACT_EMOJIS=💚
-AUTO_READ=false
-AUTO_RECORDING=false
-AUTO_TYPING=false
-AUTO_RECORD_TYPE=false
+- Node.js 20 or newer, npm, FFmpeg for media operations, and a WhatsApp account.
+
+```bash
+git clone https://github.com/watson-dev1/PRECIOUS-MD.git
+cd PRECIOUS-MD
+npm install
+cp .env.example .env
 ```
 
-Leave a variable unset to use its built-in default. to return a setting to its environment default after a command has saved it, remove that setting's key from `database/settings.json`.
+Set `OWNER_NUMBER` in `.env` to the owner WhatsApp number (digits including country code). Keep `.env` and session credentials private. Set `PANEL_PASSWORD` through the host environment, or create a dashboard password at first login.
 
----
-
-## FOR PANEL DEPLOYMENT
-- Click on **[DOWNLOAD](https://github.com/watson-dev1/PRECIOUS-MD)** to get zip file🗃.
-- Create a server on your panel
-- Upload zip file 🗃️
-- Unzip it and others
-- Start server
----
-
-## OTHER DEPLOYMENT PLATFORMS
-- **Deploy on [Render](https://render.com)** ***Free***
-- **Deploy on [Katabump](https://dashboard.katabump.com/auth/login)** ***Free***
-- **Deploy on [Optiklink](https://optiklink.com/)** ***Free***
-- **Deploy on [Heroku](https://dashboard.heroku.com/new?template=https://github.com/watson-dev1/PRECIOUS-MD)** ***Paid***
-- **Deploy on [PRECIOUS-MD Hosting](https://render.com)** ***Free/Paid***
-
-### Vercel dashboard
-Vercel can host the control panel and proxy its API, but the WhatsApp connection must run on a persistent Node.js host. See [VERCEL.md](./VERCEL.md) for setup steps and required `BOT_API_URL` configuration.
-
----
-
-## FOR TERMUX/SSH/UBUNTU
-```
-Before inputting these commands in termux... You have to extract the bot file in your internal storage. (Downloads folder)
-
-apt update && apt upgrade
-pkg update && pkg upgrade
-pkg install bash
-pkg install git -y
-pkg install nodejs -y 
-pkg install ffmpeg -y 
-pkg install wget
-pkg install imagemagick -y
-pkg install yarn
-termux-setup-storage
-cd /storage/emulated/0/Download/PRECIOUS-MD-main
-yarn install
+```bash
 npm start
+npm test
 ```
----
 
-## FOR STARTING TERMUX AGAIN
-```
-cd /storage/emulated/0/Download/PRECIOUS-MD-main
-npm start
-```
----
+## Security controls
 
-## FOR 24/7 ACTIVATION TERMUX/SSH/UBUNTU
-```
-bash
-npm i -g pm2 && pm2 start index.js && pm2 save && pm2 logs
-Paste this after the installation
-```
----
+- **Duplicate detection:** existing bounded, five-minute WhatsApp message-ID cache rejects already-processed events and old messages; the feature is retained in V6.
+- **Owner authentication:** owner-only plugin declarations remain in force. Dashboard authentication uses a configured `PANEL_PASSWORD` or a bcrypt-hashed first-run password.
+- **Permission management:** authenticated dashboard → **Alien Security**. Add a command override to require `admin` or `owner`. Overrides only raise (never lower) the minimum required by that plugin’s source declaration. Existing group/private and bot-admin restrictions still apply. Rules persist in `database/permissions.json`.
+- **Rate limiting:** sender burst protection and per-command cooldowns remain enabled by default. In-memory maps are pruned and bounded. The existing owner bypass is preserved.
+- **Session protection:** dashboard bearer sessions have a 30-minute idle timeout, a 12-hour absolute limit, and a maximum of five active sessions. Dashboard password login retains its failed-attempt lockout.
+- **Audit logs:** dashboard authentication events, command executions/denials, and permission changes are appended to `database/security-audit.jsonl` with masked WhatsApp identities. The dashboard displays recent audit events. Records are locally stored and bounded; this is not a remote tamper-proof logging service.
 
-<p align="left">  
-  <!-- Website -->
-  <a href="https://github.com/watson-dev1/PRECIOUS-MD" target="_blank" aria-label="PRECIOUS-MD GitHub">  
-    <img alt="PRECIOUS-MD GitHub" src="https://img.shields.io/badge/PRECIOUS-MD WEB-25D366?style=for-the-badge&logo=internetexplorer&logoColor=white" />  
-  </a>  
+Never publish `.env`, `SESSION_ID`, `session/creds.json`, or any authentication files. Use HTTPS and a trusted host when exposing the dashboard. Rotate credentials if leaked. Database permission and audit files are runtime state and are excluded from Git.
 
-  <!-- Other Repo -->
-  <a href="https://github.com/watson-dev1/PRECIOUS-MD" target="_blank" aria-label="Other Repo">  
-    <img alt="Other Repo" src="https://img.shields.io/badge/OTHER REPO-0E1241?style=for-the-badge&logo=github&logoColor=white" />  
-  </a>  
+## Project layout
 
-  <!-- YouTube -->
-  <a href="https://github.com/watson-dev1" target="_blank" aria-label="Subscribe on YouTube">  
-    <img alt="YouTube Channel" src="https://img.shields.io/badge/Subscribe-FF0000?style=for-the-badge&logo=youtube&logoColor=white" />  
-  </a>  
-</p>
+- `index.js` — WhatsApp connection, message routing, dashboard API, session lifecycle.
+- `config.js` — environment-backed bot and owner configuration.
+- `plugins/` — active command plugins; 57 unsupported Kyzz-only plugins are preserved but inactive under `disabled-plugins/kyzz-api/`.
+- `lib/` — shared helpers, events, plugin engine, rate limiter, security controls.
+- `public/index.html` and `index.html` — dashboard assets/source.
+- `database/` — runtime settings and security state (do not publish runtime contents).
 
- --- 
-- Star ⭐ repo if you like this bot.
+## V6 validation and scope
 
-
-## PRECIOUS-MD Control Panel
-
-Run `npm install` then `npm start`. Open your deployed service URL to use the mobile-friendly control panel. Set a strong `PANEL_PASSWORD` environment variable before using Start, Stop, Restart, Pairing Code, or Logout. The panel reads bot status from the built-in backend.
-
----
-
-## New in this update
-
-**Status** — `.statusmenu` (buttons), `.autosavestatus`, `.antideletestatus`, `.statusignore`, `.statusonly`, `.statussave` (reply to a status).
-
-**Groups** — `.warn` `.warnings` `.resetwarn` `.setwarnlimit`, `.antispam`, `.antimention`, `.schedule open|close HH:MM`, `.groupinfo`, `.groupstats`/`.top`, `.inactive`, `.setbirthday`, `.birthdays`.
-Anti-link was rewritten: detects bare domains, obfuscated links (`evil[.]com`), WhatsApp invites; `.antilink type all|whatsapp`, `.antilink allow <domain>`, warns/kicks reliably and tells admins when the bot is not admin.
-
-**AI & tools** — `.ask`, `.explain`, `.summarize`, `.imagine`, `.translate`, `.wiki`, `.define`, `.weather`, `.currency`, `.qr`, `.shorten`, `.calc`, `.joke`, `.fact`, `.quote`, `.persona`, `.remind`/`.reminders`, `.botinfo`, `.whois`.
-
-**Games & economy** — `.trivia` (answer buttons), `.hangman`/`.guess`, `.rps`, `.truth`/`.dare`, `.8ball`, `.dice`, `.coinflip`, `.balance`, `.daily`, `.work`, `.deposit`, `.withdraw`, `.give`, `.gamble`, `.slot`, `.leaderboard`, `.rank` (XP/levels earned by chatting in groups).
-
-**Buttons** — `.menu` has a category picker; `.play` shows a result card with audio / video / audio-as-file / Open / More-results buttons.
-
-**Owner / ops** — `.ratelimit`, `.autobackup`, `.backup`, `.restorebackup`, `.healthalerts`, `.health`, `.cmdstats`, `.settz`, `.levelup`, `.bcgroups`/`.bcprivate` (broadcast with delays). Panel API: `GET /api/command-stats`.
-
-Data is stored in `database/*.json`. The WhatsApp session is never included in backups.
-
-### Developer and temporary owner roles
-
-`config.js` defines the permanent developer numbers in `global.developerNumbers`. They remain owners even when absent from `database/owner.json` and cannot be removed through owner-management commands or dashboard APIs. Numbers added with `.addowner` are temporary owners: they receive regular owner-command access, but sensitive developer-only actions (owner grants/removals, shell, eval, logout, restart and update) remain restricted to the configured developers. Use `.listowner` to view the two tiers.
-
-
-## PRECIOUS-MD Session ID generator
-
-Unlock the dashboard and use **Multi-session manager → Generate a PRECIOUS-MD SESSION ID**. Enter the WhatsApp phone number with its country code, then link the device using the displayed phone-number pairing code. After linking, `creds.json` is sent only to that same WhatsApp account; it is not returned to the browser or dashboard API. Temporary authentication files are deleted when the request completes, fails, is cancelled, or times out. Treat the file as a password and never share it.
-
-The generator does not automatically join groups or follow channels.
+`npm test` checks JavaScript syntax and JSON validity for the source tree. The original 437 V5 plugin files were retained; new features are added as separate modules or extensions to existing activity data. Third-party provider behavior, WhatsApp login, and every plugin’s live execution still require environment-specific integration tests; no such live tests are claimed in the included release report.

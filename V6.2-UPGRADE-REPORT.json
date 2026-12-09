@@ -1,0 +1,145 @@
+{
+  "release": "PRECIOUS-MD V6.2.0",
+  "date": "2026-12-09",
+  "source": "User-provided PRECIOUS-MD-v6.1.zip",
+  "changes": [
+    {
+      "area": "Group welcome",
+      "details": "Added a Sharp-rendered profile-card banner with member photo when available, initials fallback, display name, group name, group description, and member count. Added {name}, {number}, {bio}, and {description} template tokens; welcome and goodbye commands now synchronize current and legacy settings."
+    },
+    {
+      "area": "Status automation",
+      "details": "Enabled automatic status view/reaction by default, retries status receipts with both participant JID variants, preserves the reaction message key, and includes poster plus own JIDs in statusJidList. Owner commands .statusview and .statusreact toggle the features."
+    },
+    {
+      "area": "API replacements",
+      "details": "Replaced currency and exchange-rate lookups with open.er-api.com; crypto spot rates with Coinbase; IP lookup with ipwho.is; QR generation with local qrcode; and hashing with Node.js crypto."
+    },
+    {
+      "area": "Kyzz-dependent plugins",
+      "details": "57 other Kyzz-dependent plugins were moved out of the active plugin loader into disabled-plugins/kyzz-api/. Their source is retained for manual restoration; no substitute API was available and verified for these plugins."
+    }
+  ],
+  "disabled_kyzz_plugins": [
+    "ahegao.js",
+    "amfind.js",
+    "animetts.js",
+    "ass.js",
+    "bdsm.js",
+    "beautify.js",
+    "blowjob.js",
+    "bypassouo.js",
+    "cheknsfw.js",
+    "comparehp.js",
+    "cuckold.js",
+    "cum.js",
+    "domainsec.js",
+    "eba.js",
+    "eporner.js",
+    "ero.js",
+    "exif.js",
+    "femdom.js",
+    "foot.js",
+    "gangbang.js",
+    "gifs.js",
+    "glasses.js",
+    "hdvid.js",
+    "hentai.js",
+    "infonegara.js",
+    "jahy.js",
+    "kodepos.js",
+    "manga.js",
+    "masturbation.js",
+    "milf.js",
+    "neko.js",
+    "neko2.js",
+    "nik.js",
+    "obflua.js",
+    "obfuscator.js",
+    "ocr.js",
+    "orgy.js",
+    "panties.js",
+    "pussy.js",
+    "qr2text.js",
+    "recordweb.js",
+    "removebg.js",
+    "sfile-tools.js",
+    "ssweb.js",
+    "subdomains.js",
+    "tempmail.js",
+    "tentacles.js",
+    "thighs.js",
+    "transcribe.js",
+    "translate.js",
+    "viewpagesource.js",
+    "web2apk.js",
+    "web2zip.js",
+    "whois.js",
+    "xnxx.js",
+    "yuri.js",
+    "zettai.js"
+  ],
+  "external_checks": [
+    {
+      "url": "https://api.kyzzz.xyz/status",
+      "result": "HTTP 502 from the build environment on 2026-12-09"
+    },
+    {
+      "url": "https://api.kyzzz.xyz/docs",
+      "result": "HTTP 502 from the build environment on 2026-12-09"
+    },
+    {
+      "url": "https://api.kyzzz.xyz/api/tools/currency?from=USD&to=ZAR&amount=1",
+      "result": "HTTP 502 from the build environment on 2026-12-09"
+    },
+    {
+      "url": "https://open.er-api.com/v6/latest/USD",
+      "result": "Returned provider response and currency rates; Axios smoke test passed"
+    },
+    {
+      "url": "https://api.coinbase.com/v2/exchange-rates?currency=BTC",
+      "result": "Returned BTC conversion rates; Axios smoke test passed"
+    },
+    {
+      "url": "https://ipwho.is/8.8.8.8",
+      "result": "Returned IP geolocation fields; Axios smoke test passed"
+    },
+    {
+      "url": "https://github.com/WhiskeySockets/Baileys/issues/1582",
+      "result": "Reference for status@broadcast and statusJidList behavior"
+    }
+  ],
+  "validation": [
+    {
+      "test": "npm test",
+      "result": "Passed; repository syntax and JSON check"
+    },
+    {
+      "test": "node --check over all lib and plugins JavaScript files",
+      "result": "Passed"
+    },
+    {
+      "test": "Welcome event mock",
+      "result": "Passed; image fallback, display name, group name, description, member count, and template expansion"
+    },
+    {
+      "test": "Status event mock",
+      "result": "Passed; participant JID fallback, read receipt, reaction key, poster and own JIDs"
+    },
+    {
+      "test": "QR and hash local implementations",
+      "result": "Passed in implementation smoke checks"
+    },
+    {
+      "test": "Live authenticated WhatsApp session",
+      "result": "Not tested"
+    }
+  ],
+  "packaging": {
+    "node_modules_excluded": true,
+    "environment_secrets_excluded": true,
+    "session_credentials_excluded": true,
+    "runtime_database_and_security_state_excluded": true,
+    "database/settings.json_included_as_project_defaults": true
+  }
+}

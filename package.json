@@ -1,11 +1,13 @@
 {
   "name": "precious-md",
-  "version": "2.0.0",
+  "version": "6.2.0",
   "author": "watsonxd",
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "check": "node scripts/check.js",
+    "test": "npm run check"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "npm:@itsliaaa/baileys@latest",
@@ -35,5 +37,6 @@
   },
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "description": "PRECIOUS-MD v6.2 \u2014 Project Galaxy WhatsApp multi-device bot"
 }

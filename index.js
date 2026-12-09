@@ -15,6 +15,7 @@ import { cacheMessage } from './lib/media-cache.js'
 import { checkRate } from './lib/ratelimit.js'
 import { recordCommand, getCmdStats } from './lib/cmdstats.js'
 import { getFeature, setFeature, getTimezone } from './lib/featurestore.js'
+import { getPermissionOverrides, getPermissionFor, setPermissionOverride, roleAllows, auditSecurityEvent, getSecurityAudit } from './lib/security.js'
 
 suppressSignalLogs()
 
@@ -809,6 +810,7 @@ export default async function handleMessage(waClient, m) {
         const notifReply = async (text, title) => { try { await sendNotification(waClient, m, title, text) } catch {} }
         const logCommandUsage = (command, extra = '') => {
             recordCommand(command, m.sender)
+            auditSecurityEvent('command.executed', { command: String(command).slice(0, 80), actor: maskIdentity(m.sender), chatType: m.isGroup ? 'group' : 'private' })
             panelDb.stats = panelDb.stats || { commands: 0, dailyMessages: {} }
             panelDb.stats.commands = (panelDb.stats.commands || 0) + 1
             const senderNumber = cleanNumber(m.sender)
@@ -817,13 +819,20 @@ export default async function handleMessage(waClient, m) {
             const from = m.isGroup ? `group ${m.chat}` : (m.isNewsletter ? `channel ${m.chat}` : 'DM')
             console.log(chalk.cyan('CMD ') + chalk.yellow(`${global.prefix || ''}${command}`) + chalk.white(` from `) + chalk.green(m.sender) + chalk.white(` (${from})`) + (extra ? chalk.magenta(` ${extra}`) : ''))
         }
-        const checkAccess = handler => {
+        const checkAccess = (handler, command) => {
+            const overrideRole = getPermissionFor(command)
+            const baseRole = handler.owner ? 'owner' : (handler.admin ? 'admin' : 'public')
+            const rank = { public: 0, admin: 1, owner: 2 }
+            const requiredRole = overrideRole && rank[overrideRole] > rank[baseRole] ? overrideRole : baseRole
+            if (!roleAllows(requiredRole, m.isOwner, m.isAdmin)) {
+                auditSecurityEvent('command.denied', { command: String(command).slice(0, 80), actor: maskIdentity(m.sender), requiredRole })
+                if (!handler.silentDeny) notifReply(`This command requires the *${requiredRole}* permission.`).catch(() => {})
+                return true
+            }
             const permissions = [
                 ['group', m.isGroup, global.botMessage?.group],
                 ['private', m.isDM, global.botMessage?.private],
-                ['admin', m.isAdmin || (handler.ownerBypassAdmin && m.isOwner), global.botMessage?.admin],
-                ['isBotAdmin', m.isBotAdmin, global.botMessage?.isBotAdmin],
-                ['owner', m.isOwner, global.botMessage?.owner]
+                ['isBotAdmin', m.isBotAdmin, global.botMessage?.isBotAdmin]
             ]
             for (const [key, allowed, message] of permissions) {
                 if (handler[key] && !allowed) {
@@ -852,7 +861,7 @@ export default async function handleMessage(waClient, m) {
             m.command = command
             const handler = plugins.get(command)
             if (!handler) return
-            if (checkAccess(handler)) return
+            if (checkAccess(handler, command)) return
             if (rateBlocked(handler, command)) return
             logCommandUsage(command, '(button)')
             return await invoke(handler, args, args.join(' '), command, '', '')
@@ -862,7 +871,7 @@ export default async function handleMessage(waClient, m) {
                 const handler = plugins.get(key)
                 if (!handler?.customPrefix) continue
                 if (!handler.customPrefix.test(m.text)) continue
-                if (checkAccess(handler)) return
+                if (checkAccess(handler, handler.permissionId || handler.command || '')) return
                 const text = m.text.replace(handler.customPrefix, '').trim()
                 logCommandUsage(handler.customPrefix.toString(), '(custom prefix)')
                 return await invoke(handler, text ? text.split(/\s+/) : [], text, '', '', '')
@@ -878,7 +887,7 @@ export default async function handleMessage(waClient, m) {
         m.command = command
         const handler = plugins.get(command)
         if (!handler) return
-        if (checkAccess(handler)) return
+        if (checkAccess(handler, command)) return
         if (rateBlocked(handler, command)) return
         logCommandUsage(command)
         await invoke(handler, args, args.join(' '), command, prefix, prefix)
@@ -1252,6 +1261,9 @@ const panelDbPath = path.join(__dirname, 'database', 'panel.json')
 const panelSessions = new Map()
 const panelAttempts = new Map()
 const panelLockouts = new Map()
+const PANEL_IDLE_TTL_MS = 30 * 60 * 1000
+const PANEL_ABSOLUTE_TTL_MS = 12 * 60 * 60 * 1000
+const PANEL_MAX_SESSIONS = 5
 const panelStartedAt = Date.now()
 const panelLastDeploy = process.env.DEPLOYED_AT || process.env.RENDER_GIT_COMMIT_CREATED_AT || null
 const panelDb = (() => {
@@ -1315,6 +1327,7 @@ function syncAutoBioTimer() {
     autoBioTimer.unref?.()
 }
 function cleanNumber(value) { return String(value || '').replace(/\D/g, '').slice(0, 15) }
+function maskIdentity(value) { const digits = cleanNumber(value); return digits.length > 4 ? `${digits.slice(0, 2)}***${digits.slice(-2)}` : 'unknown' }
 function json(res, status, data) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
     res.end(JSON.stringify(data))
@@ -1354,13 +1367,17 @@ function isPanelAuthed(req) {
     if (process.env.PANEL_PASSWORD && req.headers['x-panel-password'] === process.env.PANEL_PASSWORD) return true
     const token = String(req.headers['x-dashboard-token'] || '')
     const entry = panelSessions.get(token)
-    if (!entry || entry.expires < Date.now()) { if (token) panelSessions.delete(token); return false }
-    entry.expires = Date.now() + 12 * 60 * 60 * 1000
+    const now = Date.now()
+    if (!entry || entry.expires < now || entry.absoluteExpires < now) { if (token) panelSessions.delete(token); return false }
+    entry.expires = Math.min(now + PANEL_IDLE_TTL_MS, entry.absoluteExpires)
     return true
 }
 function authToken() {
+    const now = Date.now()
+    for (const [key, value] of panelSessions) if (value.expires < now || value.absoluteExpires < now) panelSessions.delete(key)
+    while (panelSessions.size >= PANEL_MAX_SESSIONS) panelSessions.delete(panelSessions.keys().next().value)
     const token = crypto.randomBytes(32).toString('hex')
-    panelSessions.set(token, { expires: Date.now() + 12 * 60 * 60 * 1000 })
+    panelSessions.set(token, { expires: now + PANEL_IDLE_TTL_MS, absoluteExpires: now + PANEL_ABSOLUTE_TTL_MS })
     return token
 }
 async function notifyPanel(kind, message) {
@@ -1565,6 +1582,7 @@ const server = http.createServer(async (req, res) => {
             const settings = getPanelSettings()
             settings.panelPasswordHash = await passwordHash(password)
             savePanelSettings(settings)
+            auditSecurityEvent('panel.password_created', { actor: 'dashboard-setup' })
             return json(res, 201, { ok: true, success: true, token: authToken(), message: 'Panel password created.' })
         }
         // --- login (both routes) ---
@@ -1581,9 +1599,11 @@ const server = http.createServer(async (req, res) => {
                 const attempts = (panelAttempts.get(ip) || 0) + 1
                 panelAttempts.set(ip, attempts)
                 if (attempts >= 3) { panelLockouts.set(ip, Date.now() + 60000); panelAttempts.delete(ip) }
+                auditSecurityEvent('panel.login_failed', { ip: String(ip).slice(0, 64), attempts })
                 return json(res, 401, { error: 'Incorrect password.' })
             }
             panelAttempts.delete(ip); panelLockouts.delete(ip)
+            auditSecurityEvent('panel.login_succeeded', { ip: String(ip).slice(0, 64) })
             const token = authToken()
             return json(res, 200, { ok: true, success: true, token, message: 'Unlocked.' })
         }
@@ -1591,6 +1611,7 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'POST' && (pathname === '/api/auth/logout' || pathname === '/api/logout')) {
             const token = String(req.headers['x-dashboard-token'] || '')
             if (token) panelSessions.delete(token)
+            if (token) auditSecurityEvent('panel.logout', { actor: 'dashboard-session' })
             return json(res, 200, { ok: true, success: true, message: 'Dashboard session locked.' })
         }
         // --- change password ---
@@ -1632,6 +1653,21 @@ const server = http.createServer(async (req, res) => {
         // --- authenticated API ---
         if (pathname.startsWith('/api/')) {
             if (!isPanelAuthed(req)) return json(res, 401, { error: 'Authentication required. Unlock the dashboard first.' })
+
+            if (pathname === '/api/security/permissions' && req.method === 'GET') {
+                return json(res, 200, { overrides: getPermissionOverrides(), roles: ['public', 'admin', 'owner'] })
+            }
+            if (pathname === '/api/security/permissions' && req.method === 'PUT') {
+                const body = await readBody(req, 4096)
+                try {
+                    const policy = setPermissionOverride(body.command, body.role)
+                    auditSecurityEvent('permission.updated', { command: String(body.command).toLowerCase(), role: policy.role, actor: 'dashboard-owner' })
+                    return json(res, 200, { ok: true, policy })
+                } catch (error) { return json(res, 400, { error: error.message }) }
+            }
+            if (pathname === '/api/security/audit' && req.method === 'GET') {
+                return json(res, 200, { events: getSecurityAudit(Number(url.searchParams.get('limit')) || 100) })
+            }
 
             // Automatic status view/reaction controls. Persist with the feature store
             // because the event handler reads the same keys at message time.
@@ -1826,8 +1862,8 @@ const server = http.createServer(async (req, res) => {
             // status (auth)
             if (req.method === 'GET' && pathname === '/api/status') {
                 return json(res, 200, {
-                    botName: 'PRECIOUS-MD', displayName: global.ownerName || 'watsonxd',
-                    ownerNumber: global.ownerNumber || '', ownerTitle: 'Zimbabwe guy',
+                    botName: 'PRECIOUS-MD', displayName: global.ownerName || 'Bot Owner',
+                    ownerNumber: global.ownerNumber || '', ownerTitle: global.ownerTitle || 'Bot Owner',
                     status: botConnected ? 'Online' : (manuallyStopped ? 'Stopped' : 'Offline'),
                     connected: botConnected, mode: global.botMode || 'public',
                     uptime: Math.floor(process.uptime()), runtime: Math.floor(process.uptime()),

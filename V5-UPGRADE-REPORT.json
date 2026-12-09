@@ -1,0 +1,21 @@
+{
+  "version": "5.0.0",
+  "performed": [
+    "Updated package metadata to 5.0.0",
+    "Moved owner and bot identity values to environment-backed configuration",
+    "Added .env.example",
+    "Added npm test checks for JavaScript syntax and JSON validity",
+    "Removed session/creds.json from distributable source",
+    "Updated README and control-panel version label"
+  ],
+  "validation": {
+    "javascript_files_checked_before_packaging": 498,
+    "javascript_syntax_failures_before_packaging": 0,
+    "note": "npm test re-runs checks after extraction. Live WhatsApp and provider integration tests require a real runtime session."
+  },
+  "not_claimed": [
+    "No claim that third-party APIs are live",
+    "No claim that every command has been integration-tested",
+    "No fabricated command or usage statistics"
+  ]
+}

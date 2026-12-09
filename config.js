@@ -3,11 +3,11 @@ import fs from 'fs'
 import chalk from 'chalk'
 import 'dotenv/config'
 
-global.ownerName = 'watsonxd'
-global.ownerTitle = 'Zimbabwe guy'
-global.ownerNumber = '263781330745'
-global.botName = 'PRECIOUS-MD'
-global.repo = 'https://github.com/watson-dev1/PRECIOUS-MD'
+global.ownerName = process.env.OWNER_NAME || 'Bot Owner'
+global.ownerTitle = process.env.OWNER_TITLE || 'Bot Owner'
+global.ownerNumber = (process.env.OWNER_NUMBER || '').replace(/\D/g, '')
+global.botName = process.env.BOT_NAME || 'PRECIOUS-MD'
+global.repo = process.env.BOT_REPO || 'https://github.com/watson-dev1/PRECIOUS-MD'
 
 global.botMessage = {
     owner: 'This feature is for the Owner only.',
@@ -52,12 +52,7 @@ global.settingsDefaults = {
     autoTyping: envBoolean('AUTO_TYPING'),
     autoRecordType: envBoolean('AUTO_RECORD_TYPE')
 }
-
-// Status automation (handled by lib/events/statuslistener.js and exposed by index.js).
-// Set AUTO_STATUS_VIEW=false to stop automatically viewing contacts' statuses.
-// Set AUTO_STATUS_REACT=false to stop automatically reacting to contacts' statuses.
-// These values are read at runtime, so updating config.js and restarting/reloading
-// the bot changes the behaviour without editing index.js.
+//
 global.AUTO_STATUS_VIEW = envBoolean('AUTO_STATUS_VIEW', true)
 global.AUTO_STATUS_REACT = envBoolean('AUTO_STATUS_REACT', true)
 global.AUTO_STATUS_REACT_EMOJIS = envEmojis('AUTO_STATUS_REACT_EMOJIS', ['🥰', '🙃', '😙', '🫠', '🥰', '🤪', '🤗'])

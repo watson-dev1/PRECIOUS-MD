@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090b10">
-<meta name="description" content="PRECIOUS-MD WhatsApp Bot Control Center">
-<title>PRECIOUS-MD | Control Center</title>
+<meta name="description" content="PRECIOUS-MD Project Galaxy V6 — Beyond Human Technology">
+<title>PRECIOUS-MD V6 | Project Galaxy</title>
 
 <style>
 :root {
@@ -446,7 +446,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
       <div class="login-error" id="loginError" role="alert"></div>
     </form>
     <div class="login-footer">
-      Created by Watson Fourpence<br>PRECIOUS-MD v3 Security
+      Created by Watson Fourpence<br>PROJECT GALAXY · VERSION 6.2
     </div>
   </div>
 </div>
@@ -459,7 +459,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
     <div class="logo">P</div>
     <div>
       <h1>PRECIOUS-MD</h1>
-      <div class="sub">PREMIUM CONTROL CENTER · WATSON FOURPENCE</div>
+      <div class="sub">PROJECT GALAXY · BEYOND HUMAN TECHNOLOGY</div>
     </div>
   </div>
   <div class="toolbar">
@@ -476,6 +476,7 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
   <a href="#overview" data-nav>Overview</a>
   <a href="#pairingCenter" data-nav>Pairing</a>
   <a href="#sessionsCenter" data-nav>Sessions</a>
+  <a href="#securityCenter" data-nav>Alien Security</a>
   <a href="#cronCenter" data-nav>Scheduled</a>
   <a href="#liveLogs" data-nav>Live logs</a>
   <a href="#settingsCenter" data-nav>Settings</a>
@@ -487,9 +488,9 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
 </nav>
 
 <section class="hero" id="overview">
-  <div class="label gold">BOT OVERVIEW</div>
-  <h2>Welcome to your <span class="gold">Control Center.</span></h2>
-  <div class="muted">Monitor and manage your WhatsApp bot, system resources, commands, plugins and settings.</div>
+  <div class="label gold">👽 PROJECT GALAXY · VERSION 6.2</div>
+  <h2>PRECIOUS-MD <span class="gold">Beyond Human Technology.</span></h2>
+  <div class="muted">NEURAL CORE · Intelligence &nbsp;|&nbsp; GALAXY ENGINE · Automation &nbsp;|&nbsp; QUANTUM HUB · Plugins &nbsp;|&nbsp; DEFENSE MATRIX · Security</div>
   <div class="toolbar" style="margin-top:17px">
     <button class="btn" id="refresh">↻ Refresh</button>
     <button class="btn" id="showCommands">Commands</button>
@@ -690,6 +691,31 @@ body {background:radial-gradient(ellipse at 12% 0%,#17342e70 0,transparent 34%),
     </div>
   </div>
   <div class="log-view" id="logView" aria-live="polite"><div class="muted">Waiting for log events...</div></div>
+</section>
+
+<section class="card" id="securityCenter" style="margin-top:18px">
+  <div class="section" style="margin-top:0">
+    <h3>👽 ALIEN SECURITY · DEFENSE MATRIX</h3>
+    <span class="muted">Permission overrides can only strengthen each plugin’s source-defined minimum.</span>
+  </div>
+  <div class="two">
+    <div>
+      <div class="label gold">PERMISSION MANAGEMENT</div>
+      <p class="muted">Owner authentication, admin gates and plugin-level access tiers. Public → Admin → Owner; the dashboard cannot downgrade a command’s built-in requirement.</p>
+      <form id="permissionForm" class="toolbar" style="align-items:end;flex-wrap:wrap">
+        <label>Command<input id="permissionCommand" placeholder="e.g. menu" maxlength="48" required></label>
+        <label>Minimum role<select id="permissionRole"><option value="admin">Admin</option><option value="owner">Owner</option></select></label>
+        <button class="btn gold-btn" type="submit">Save restriction</button>
+        <button class="btn" type="button" id="refreshSecurity">Refresh</button>
+      </form>
+      <div id="permissionList" class="muted" style="margin-top:12px">Loading permission rules…</div>
+    </div>
+    <div>
+      <div class="label gold">SESSION PROTECTION & AUDIT LOG</div>
+      <p class="muted">Dashboard tokens expire after 30 minutes idle or 12 hours absolute; maximum 5 active panel sessions. Login failures and permission decisions are recorded locally.</p>
+      <div id="securityAudit" class="log-list" style="max-height:300px;overflow:auto">Loading audit events…</div>
+    </div>
+  </div>
 </section>
 
 <section class="card settings-card" id="settingsCenter">
@@ -947,6 +973,23 @@ $('togglePassword').addEventListener('click', () => {
   $('togglePassword').textContent = visible ? 'Show' : 'Hide';
 });
 $('logout').addEventListener('click', lockDashboard);
+$('permissionForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  try {
+    await api('/api/security/permissions', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({command:$('permissionCommand').value.trim(), role:$('permissionRole').value}) });
+    $('permissionCommand').value = '';
+    await refreshSecurity();
+  } catch (error) { $('permissionList').textContent = error.message; }
+});
+$('refreshSecurity').addEventListener('click', refreshSecurity);
+async function refreshSecurity() {
+  try {
+    const [permissions, audit] = await Promise.all([api('/api/security/permissions'), api('/api/security/audit?limit=100')]);
+    const entries = Object.entries(permissions.overrides || {});
+    $('permissionList').innerHTML = entries.length ? entries.map(([command, rule]) => `<div class="info-row"><span>.${escapeHtml(command)}</span><b>${escapeHtml(rule.role)}</b></div>`).join('') : 'No additional restrictions configured.';
+    $('securityAudit').innerHTML = audit.events?.length ? audit.events.map(row => `<div class="log-line"><span>${escapeHtml(new Date(row.at).toLocaleString())}</span><span>${escapeHtml(row.event)} ${escapeHtml(row.command || '')} ${escapeHtml(row.requiredRole || row.role || '')}</span></div>`).join('') : 'No security events recorded yet.';
+  } catch (error) { $('permissionList').textContent = error.message; $('securityAudit').textContent = 'Audit data unavailable.'; }
+}
 
 // ============ API ============
 async function api(url, options = {}) {
@@ -975,6 +1018,7 @@ async function refresh() {
     const system = await api('/api/system');
     updateSystem(system);
     renderRegistry();
+    await refreshSecurity();
   } catch (error) {
     $('connection').textContent = 'API unavailable';
     $('dot').className = 'dot off';
