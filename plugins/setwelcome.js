@@ -1,26 +1,27 @@
 import { rubby } from '../lib/rubby/compat.js'
 import { databaseApi } from '../lib/rubby/database.js'
+import { getGroupSettings, updateGroupSettings } from '../lib/groupsettings.js'
 
 let handler = async (m, { text, usedPrefix, command }) => {
-  if (!text) {
+  if (!text?.trim()) {
     return m.reply(
-      `Usage Format:\n*${usedPrefix + command} <text>*\n\n` +
-      `Example:\n*${usedPrefix + command} Halo @user, happy datang in @group!*\n\n` +
+      `Usage: ${usedPrefix + command} <text>\n\n` +
+      `Example: ${usedPrefix + command} Welcome @user to @group!\n\n` +
       `Available variables:\n` +
-      `• *@user* : Mention member new\n` +
-      `• *@group* : Group name\n` +
-      `• *@bio* : description group`
+      `• @user — mention the new member\n` +
+      `• @name — member profile name\n` +
+      `• @group — group name\n` +
+      `• @bio or @description — group description\n` +
+      `• @count — member count`
     )
   }
-
-  const dbInst = global.db || databaseApi
-  dbInst.setGroup(m.chat, { welcomeText: text })
-  const group = dbInst.getGroup(m.chat)
-
-  return m.reply(`Successfully updated the group welcome message.\n\n*Welcome Status:* ${group.welcome ? 'Active' : 'Inactive (type .on welcome to enable)'}\n\n*Text:*\n${text}`)
+  const welcomeText = text.trim()
+  updateGroupSettings(m.chat, { welcomeText })
+  databaseApi.setGroup(m.chat, { welcomeText })
+  const group = getGroupSettings(m.chat)
+  return m.reply(`Group welcome message updated.\nStatus: ${group.welcome ? 'Active' : 'Inactive — use .on welcome to enable'}\n\n${welcomeText}`)
 }
-
-handler.command =["setwel"]
+handler.command = ['setwel']
 handler.group = true
 handler.admin = true
 handler.owner = false
@@ -28,5 +29,4 @@ handler.premium = false
 handler.private = false
 handler.botadmin = false
 handler.noJadiBot = false
-
-export default rubby(handler, { command:[], category: "Group" })
+export default rubby(handler, { command: [], category: 'Group' })

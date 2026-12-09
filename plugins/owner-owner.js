@@ -35,7 +35,7 @@ let handler = async (m, { waClient }) => {
         return m.reply('⚠️ Could not determine owner number. Set `ownerNumber` in config.')
     }
 
-    const name = global.ownerName || global.ownerTitle || 'watson-dev1'
+    const name = global.ownerName || global.ownerTitle || 'Bot Owner'
     const botName = global.botName || 'PRECIOUS-MD'
 
     // ---- Build vCard ----

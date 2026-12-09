@@ -19,7 +19,7 @@ let handler = async (m, { waClient }) => {
     const mem = process.memoryUsage()
     const rss = (mem.rss / 1048576).toFixed(1)
 
-    const owner = global.ownerNumber || 'watson-dev1'
+    const owner = global.ownerNumber || 'Not configured'
     const mode = global.botMode || 'public'
     const prefix = global.prefix || '.'
     const user = String(m.pushName || 'User').replace(/[*_`~]/g, '')

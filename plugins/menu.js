@@ -63,7 +63,7 @@ let handler = async (m, { waClient, args = [], command }) => {
 
     // ---- .menu all : full catalogue as text ----
     if (wanted === 'all') {
-        let menu = `╭━━〔 *PRECIOUS-MD* 〕━━╮\n┃ Commands: ${total}\n┃ Prefix: ${prefix}\n╰━━━━━━━━━━━━━━━━━━╯\n\n`
+        let menu = `╭━━〔 *PRECIOUS-MD · GALAXY V6* 〕━━╮\n┃ Commands: ${total}\n┃ Prefix: ${prefix}\n╰━━━━━━━━━━━━━━━━━━╯\n\n`
         for (const name of names) {
             menu += `╭─〔 ${icon(name)} *${name.toUpperCase()}* 〕\n${categories[name].map(c => `┃ ✦ ${prefix}${c}`).join('\n')}\n╰─────────────────\n\n`
         }
@@ -95,7 +95,7 @@ let handler = async (m, { waClient, args = [], command }) => {
 
     // ---- .menu : header card + category picker ----
     const body =
-        `╭━━〔 *PRECIOUS-MD* 〕━━╮\n` +
+        `╭━━〔 *PRECIOUS-MD · GALAXY V6* 〕━━╮\n` +
         `┃ 👤 ${String(m.pushName || 'User').replace(/[*_`~]/g, '')}\n` +
         `┃ ⚙️ Mode: ${global.botMode || 'public'}  |  Prefix: ${prefix}\n` +
         `┃ ⏱️ Uptime: ${formatUptime(process.uptime())}\n` +
@@ -107,8 +107,8 @@ let handler = async (m, { waClient, args = [], command }) => {
     
     return sendButtons(waClient, m, {
         image,
-        title: 'PRECIOUS-MD MENU',
-        footer: 'PRECIOUS-MD by watson-dev1',
+        title: 'PRECIOUS-MD · PROJECT GALAXY',
+        footer: 'VERSION 6.2 · BEYOND HUMAN TECHNOLOGY',
         body,
         buttons: [
             listButton('📂 Select category', [{

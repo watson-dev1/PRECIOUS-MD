@@ -1,53 +1,23 @@
+import net from 'node:net'
+import axios from 'axios'
 import { rubby } from '../lib/rubby/compat.js'
-import axios from 'axios';
 
-const handler = async (m, { conn, sock, text, usedPrefix, command, reply }) => {
-	const client = conn || sock || global.mainSock;
-	if (!text) {
-		return reply(`🔎 *🌸 ɪᴘ ʟᴏᴏᴋᴜᴘ / ᴡʜᴏɪs ɪᴘ 🌸*\n\n✨ ᴋᴇᴛɪᴋ ᴀʟᴀᴍᴀᴛ ɪᴘ ʏᴀɴɢ ᴍᴀᴜ ᴋᴀᴋᴀᴋ ᴄᴇᴋ ʏᴀᴀ~ ✨ ✨\n\n*ᴄᴏɴᴛᴏʜ:*\n*${usedPrefix + command} 1.1.1.1*\n*${usedPrefix + command} 8.8.8.8*`);
-	}
-
-	const ip = text.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
-
-	await global.react(client, m, 'loading');
-
-	try {
-		const apiUrl = global.API('kyzz', '/api/tools/ip-lookup', { ip }, 'apikey');
-		const { data: res } = await axios.get(apiUrl, { timeout: 20000 });
-
-		if (!res || !res.status || !res.result) {
-			await global.react(client, m, 'error');
-			return reply(`❌ information IP *"${ip}"* not found.`);
-		}
-
-		const data = res.result;
-
-		let caption = `🌐 *✨ ʜᴀsɪʟ ɪᴘ ʟᴏᴏᴋᴜᴘ ✨*\n\n`;
-		caption += `📌 *📌 *ɪᴘ ᴀᴅᴅʀᴇss:** ${data.ip || ip}\n`;
-		caption += `🏳️ *🏳️ *ɴᴇɢᴀʀᴀ:** ${data.country || '-'} (${data.country_code || '-'})\n`;
-		caption += `🏙️ *region/province:* ${data.region || '-'}\n`;
-		caption += `🏢 *Kota:* ${data.city || '-'}\n`;
-		caption += `📮 *code Pos:* ${data.zip || '-'}\n`;
-		caption += `🧭 *🧭 *ᴋᴏᴏʀᴅɪɴᴀᴛ:** Lat ${data.latitude ?? '-'}, Lon ${data.longitude ?? '-'}\n`;
-		caption += `⏰ *Time Zone:* ${data.timezone || '-'}\n`;
-		caption += `📡 *🏢 *ɪsᴘ:** ${data.isp || '-'}\n`;
-		caption += `🏢 *🌐 *ᴏʀɢᴀɴɪsᴀsɪ:** ${data.org || '-'}\n`;
-		caption += `🔢 *AS:* ${data.as || '-'}\n\n`;
-		caption += `꒰ © PRECIOUS-MD ꒱`;
-
-		await reply(caption.trim());
-		await global.react(client, m, 'success');
-	} catch (e) {
-		console.error('[IP LOOKUP ERROR]', e.message);
-		await global.react(client, m, 'error');
-		return reply(`❌ ᴀᴅᴀ ʏᴀɴɢ ᴇʀʀᴏʀ ɴɪʜ 🥺 saat memeriksa IP: ${e.response?.data?.message || e.message}`);
-	}
-};
-
-handler.help = ['iplookup <ip>', 'cekip <ip>', 'ipinfo <ip>'];
-handler.tags = ['tools'];
-handler.command =["cekip", "whoisip"];
-handler.limit = true;
-handler.register = true;
-
-export default rubby(handler, { command:[], category: "Tools" })
+const handler = async (m, { text, usedPrefix, command, reply }) => {
+  const ip = String(text || '').trim().replace(/^https?:\/\//i, '').split('/')[0]
+  if (!ip) return reply(`🔎 *IP lookup*\nUse: ${usedPrefix + command} 8.8.8.8`)
+  if (!net.isIP(ip)) return reply('Enter a valid IPv4 or IPv6 address.')
+  try {
+    const { data: d } = await axios.get(`https://ipwho.is/${encodeURIComponent(ip)}`, { timeout: 12000 })
+    if (!d?.success) return reply(`No location data found for ${ip}.`)
+    return reply(`🌐 *IP lookup: ${d.ip || ip}*\n\nCountry: ${d.flag?.emoji || ''} ${d.country || '-'} (${d.country_code || '-'})\nRegion: ${d.region || '-'}\nCity: ${d.city || '-'}\nPostal: ${d.postal || '-'}\nCoordinates: ${d.latitude ?? '-'}, ${d.longitude ?? '-'}\nTimezone: ${d.timezone?.id || '-'}\nISP: ${d.connection?.isp || '-'}\nOrganization: ${d.connection?.org || '-'}\nASN: ${d.connection?.asn || '-'}`)
+  } catch (error) {
+    console.error('[IP LOOKUP]', error?.message || error)
+    return reply(`Could not retrieve IP details: ${error?.message || 'service unavailable'}`)
+  }
+}
+handler.help = ['iplookup <ip>']
+handler.tags = ['tools']
+handler.command = ['cekip', 'whoisip']
+handler.limit = true
+handler.register = true
+export default rubby(handler, { command: [], category: 'Tools' })
