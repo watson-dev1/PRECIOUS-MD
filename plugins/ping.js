@@ -1,92 +1,58 @@
-// plugins/ping.js
-let handler = async (m, { waClient }) => {
-    // ---- 1. Socket health guard ----
-    if (!waClient?.user?.id) {
-        return m.reply('❌ Bot is not fully connected yet. Try again in a moment.')
-    }
+const formatDuration = seconds => {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0))
+    const units = [
+        ['d', Math.floor(total / 86400)],
+        ['h', Math.floor((total % 86400) / 3600)],
+        ['m', Math.floor((total % 3600) / 60)],
+        ['s', total % 60]
+    ]
+    return units.filter(([, value], index) => value || index === 3).map(([unit, value]) => `${value}${unit}`).join(' ')
+}
 
-    // ---- 2. Measure send round-trip ----
-    const start = Date.now()
-    let sent
-    try {
-        sent = await waClient.sendMessage(m.chat, { text: '⚡ Testing speed…' }, { quoted: m })
-    } catch (err) {
-        console.warn('[PING] Initial send failed:', err?.message || err)
-        return m.reply('⚠️ Could not send test message. Check connection.')
-    }
-    const latency = Date.now() - start
+const mb = value => `${(value / 1048576).toFixed(1)} MB`
 
-    // ---- 3. Build rich report ----
-    const mem = process.memoryUsage()
-    const uptime = Math.floor(process.uptime())
-    const days = Math.floor(uptime / 86400)
-    const hours = Math.floor((uptime % 86400) / 3600)
-    const minutes = Math.floor((uptime % 3600) / 60)
-    const seconds = uptime % 60
-    const uptimeText = [days && `${days}d`, hours && `${hours}h`, minutes && `${minutes}m`, `${seconds}s`]
-        .filter(Boolean).join(' ')
+const handler = async (m, { waClient }) => {
+    if (!waClient?.user?.id) return m.reply('❌ PRECIOUS-MD is not connected yet. Try again shortly.')
 
-    const quality =
-        latency < 150 ? '🟢 Excellent' :
-        latency < 400 ? '🟡 Good' :
-        latency < 900 ? '🟠 Fair' :
-                       '🔴 Poor'
+    const receivedAt = Number(m.messageTimestamp) > 0
+        ? Number(m.messageTimestamp) * 1000
+        : null
+    const processingMs = receivedAt ? Math.max(0, Date.now() - receivedAt) : null
+    const started = process.hrtime.bigint()
+    const memory = process.memoryUsage()
+    const uptime = process.uptime()
+    const heapPercent = memory.heapTotal ? (memory.heapUsed / memory.heapTotal) * 100 : 0
+    const latencyLabel = processingMs === null ? 'Unavailable' : `${processingMs} ms`
+    const health = processingMs === null ? '🟡 Basic' : processingMs < 1000 ? '🟢 Responsive' : processingMs < 3000 ? '🟡 Delayed' : '🔴 Slow'
+    const elapsed = Number(process.hrtime.bigint() - started) / 1e6
 
     const report = [
-        `*🏓 PONG*`,
-        ``,
-        `┃ ⚡ Latency: *${latency} ms*`,
-        `┃ 📊 Quality: ${quality}`,
-        `┃ ⏱️ Uptime: ${uptimeText}`,
-        `┃ 🧠 RSS: ${(mem.rss / 1048576).toFixed(1)} MB`,
-        `┃ 📦 Heap: ${(mem.heapUsed / 1048576).toFixed(1)} / ${(mem.heapTotal / 1048576).toFixed(1)} MB`,
-        `┃ ⚙️ Node: ${process.version}`,
-        `┃ 🔤 Prefix: ${global.prefix || '.'}`,
-        ``,
-        `> PRECIOUS-MD • watsonxd`
+        '╭━━〔 *PRECIOUS-MD · GALAXY V7* 〕━━╮',
+        '┃ 🏓 *PONG — SYSTEM DIAGNOSTICS*',
+        '┣━━━━━━━━━━━━━━━━━━━━',
+        `┃ ${health} Status: *Online*`,
+        `┃ ⚡ Message age: *${latencyLabel}*`,
+        `┃ 🧪 Diagnostic time: *${elapsed.toFixed(2)} ms*`,
+        `┃ ⏱️ Uptime: *${formatDuration(uptime)}*`,
+        `┃ 🧠 RAM: *${mb(memory.rss)} RSS*`,
+        `┃ 📦 Heap: *${mb(memory.heapUsed)} / ${mb(memory.heapTotal)}* (${heapPercent.toFixed(1)}%)`,
+        `┃ ⚙️ Runtime: *Node ${process.version}*`,
+        `┃ 🔤 Prefix: *${global.prefix || '.'}*`,
+        '╰━━━━━━━━━━━━━━━━━━━━',
+        '> PROJECT GALAXY · V7'
     ].join('\n')
 
-    // ---- 4. Try to edit the sent message; fall back to new message ----
-    const editSupported =
-        typeof waClient.updateMessage === 'function' ||
-        typeof waClient.editMessage === 'function'
-
-    try {
-        if (typeof waClient.updateMessage === 'function') {
-            // Baileys-style (preferred)
-            await waClient.updateMessage(m.chat, sent.key, { text: report })
-            return
-        }
-        if (typeof waClient.editMessage === 'function') {
-            // Alternative helper name seen in some forks
-            await waClient.editMessage(m.chat, sent.key, { text: report })
-            return
-        }
-        // Older Baileys: sendMessage with { edit: key }
-        await waClient.sendMessage(m.chat, { text: report, edit: sent.key })
-        return
-    } catch (err) {
-        // Silent fallback to a fresh message if edit isn't supported
-        // (this is expected on old Baileys or if the key has no valid remoteJidAlt)
-        if (!editSupported) {
-            // no need to log — expected
-        } else {
-            console.warn('[PING] Edit failed, sending fresh message:', err?.message || err)
-        }
-    }
-
-    try {
-        await waClient.sendMessage(m.chat, { text: report }, { quoted: m })
-    } catch (fallbackErr) {
-        console.error('[PING] Fallback send failed:', fallbackErr?.message || fallbackErr)
-        await m.reply(report).catch(() => {})
+    try { await m.reply(report) }
+    catch (error) {
+        console.error('[PING] Reply failed:', error?.message || error)
+        try { await waClient.sendMessage(m.chat, { text: report }, { quoted: m }) }
+        catch (fallbackError) { console.error('[PING] Fallback failed:', fallbackError?.message || fallbackError) }
     }
 }
 
-handler.command =['ping', 'speed']
+handler.command = ['ping', 'speed']
 handler.category = 'General'
-handler.description = 'Measure bot response latency'
+handler.description = 'Show connection state, message age, uptime and process memory.'
 handler.usage = 'ping'
 handler.ownerBypassAdmin = true
-
 export default handler
