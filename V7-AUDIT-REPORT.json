@@ -1,0 +1,20 @@
+{
+  "release": "7.0.0-alpha.2",
+  "sourceRelease": "6.3.0",
+  "archiveEntries": 560,
+  "archiveFiles": 542,
+  "pluginJavaScriptFiles": 440,
+  "cleanupReportPluginCount": 437,
+  "baselineSyntaxAndJsonCheck": "passed",
+  "dependenciesInstalled": false,
+  "liveWhatsAppAuthenticationTest": "not-run",
+  "primaryFocus": "automation",
+  "status": "development-alpha-review-required-plugin-manifest-mismatch-and-floating-dependencies",
+  "sessionCredentialsFoundInSourceArchive": true,
+  "sessionCredentialsIncludedInV7Build": false,
+  "archiveSanitization": "session directory excluded from distributable archive",
+  "automationStore": "implemented-and-unit-tested-not-yet-wired-to-live-scheduler",
+  "menuUpgrade": "implemented-static-checks-passed-live-button-interaction-not-tested",
+  "pingUpgrade": "implemented-static-checks-passed-live-WhatsApp-not-tested",
+  "testSuite": "passed-4-automation-store-tests-plus-syntax-and-json-checks"
+}

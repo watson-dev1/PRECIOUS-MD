@@ -1,13 +1,14 @@
 {
   "name": "precious-md",
-  "version": "6.3.0",
+  "version": "7.0.0-alpha.2",
   "author": "watsonxd",
   "type": "module",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "check": "node scripts/check.js",
-    "test": "npm run check"
+    "test": "npm run check && node --test test/*.test.js",
+    "audit:v7": "node scripts/audit-v7.js"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "npm:@itsliaaa/baileys@latest",
@@ -38,5 +39,5 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "description": "PRECIOUS-MD v6.3 — Project Galaxy WhatsApp multi-device bot with Aurora dashboard"
+  "description": "PRECIOUS-MD V7 \u2014 Project Galaxy automation-first WhatsApp multi-device assistant"
 }
