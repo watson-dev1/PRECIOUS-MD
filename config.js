@@ -55,7 +55,7 @@ global.settingsDefaults = {
 //
 global.AUTO_STATUS_VIEW = envBoolean('AUTO_STATUS_VIEW', true)
 global.AUTO_STATUS_REACT = envBoolean('AUTO_STATUS_REACT', true)
-global.AUTO_STATUS_REACT_EMOJIS = envEmojis('AUTO_STATUS_REACT_EMOJIS', ['🥰', '🙃', '😙', '🫠', '🥰', '🤪', '🤗'])
+global.AUTO_STATUS_REACT_EMOJIS = envEmojis('AUTO_STATUS_REACT_EMOJIS', ['💚', '💛', '💓', '❤️', '💙'])
 
 const file = fileURLToPath(import.meta.url)
 global.session = process.env.SESSION_ID || ''

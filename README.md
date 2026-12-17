@@ -72,3 +72,7 @@ Never publish `.env`, `SESSION_ID`, `session/creds.json`, or any authentication 
 ## V6 validation and scope
 
 `npm test` checks JavaScript syntax and JSON validity for the source tree. The original 437 V5 plugin files were retained; new features are added as separate modules or extensions to existing activity data. Third-party provider behavior, WhatsApp login, and every plugin’s live execution still require environment-specific integration tests; no such live tests are claimed in the included release report.
+
+## Grok (xAI) integration
+
+Set `XAI_API_KEY` (and optionally `XAI_MODEL`, `XAI_IMAGE_MODEL`) in `.env` or your host's environment. Commands: `.grok <question>` (keeps 30 min of per-chat memory), `.grokvision` (reply to an image), `.grokimagine <prompt>`, `.grokreset`, `.grokstatus`, and owner-only `.grokmodel <id>`. When a key is set, `.ask`, `.explain` and `.summarize` also use Grok and fall back to the previous free provider if Grok fails. Model ids and the image endpoint follow xAI's current docs and have not been tested live from this build.
