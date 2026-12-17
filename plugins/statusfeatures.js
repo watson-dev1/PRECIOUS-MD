@@ -61,6 +61,17 @@ let handler = async (m, { waClient, command, args }) => {
         }
     }
 
+    if (command === 'statusdebug' || command === 'statushealth') {
+        const st = global.__statusStats
+        const ago = t => t ? `${Math.round((Date.now() - t) / 1000)}s ago` : 'never'
+        const view = getFeature('autoStatusView', global.AUTO_STATUS_VIEW === true)
+        const react = getFeature('autoStatusReact', global.AUTO_STATUS_REACT === true)
+        const hint = !st || !st.seen
+            ? (view || react ? '\n\n⚠️ No status has reached the bot since it started. Statuses only arrive from contacts who have your number saved, while the bot account is connected. Ask a contact to post one and run this again.' : '\n\n⚠️ Both switches are OFF. Use .statusview on and .statusreact on.')
+            : ''
+        return m.reply(`*Status debug*\nView: *${view ? 'ON' : 'OFF'}* | React: *${react ? 'ON' : 'OFF'}*\nSeen: ${st?.seen || 0} | Last: ${ago(st?.lastAt)}${st?.lastPoster ? ` (${numberOf(st.lastPoster)})` : ''}\nViewed: ${st?.viewed || 0} (errors ${st?.viewErrors || 0})\nReacted: ${st?.reacted || 0} (errors ${st?.reactErrors || 0})\nSkipped by ignore/only list: ${st?.skippedFilter || 0}\nLast error: ${st?.lastError || 'none'}${hint}`)
+    }
+
     // .statusmenu — current status settings with buttons
     const { sendButtons, quickReply } = await import('../lib/buttons.js')
     return sendButtons(waClient, m, {
@@ -76,7 +87,7 @@ let handler = async (m, { waClient, command, args }) => {
     })
 }
 
-handler.command =['autosavestatus', 'antideletestatus', 'statusignore', 'statusonly', 'statussave', 'ssave', 'statusmenu', 'statussettings']
+handler.command =['autosavestatus', 'antideletestatus', 'statusignore', 'statusonly', 'statussave', 'ssave', 'statusmenu', 'statussettings', 'statusdebug', 'statushealth']
 handler.category = 'Owner'
 handler.owner = true
 handler.ownerBypassAdmin = true

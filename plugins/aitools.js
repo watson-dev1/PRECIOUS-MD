@@ -1,7 +1,6 @@
 import axios from 'axios'
 import { getFeature, setFeature } from '../lib/featurestore.js'
 import { sendButtons, quickReply, urlButton } from '../lib/buttons.js'
-import { grokChat, isGrokConfigured } from '../lib/grok.js'
 
 const http = axios.create({ timeout: 30000, validateStatus: () => true, headers: { 'User-Agent': 'Mozilla/5.0 PRECIOUS-MD' } })
 const trim = (value, n = 3500) => String(value || '').trim().slice(0, n)
@@ -9,10 +8,6 @@ const fail = (m, text) => m.reply(`⚠️ ${text}`)
 const quotedText = m => String(m.quoted?.text || m.quoted?.msg?.text || m.quoted?.msg?.caption || '').trim()
 
 async function askAI(prompt) {
-    if (isGrokConfigured()) {
-        try { return await grokChat(prompt, { temperature: 0.6 }) }
-        catch (error) { console.error('[AI] Grok failed, using fallback:', error.message) }
-    }
     const persona = getFeature('persona', '')
     const system = persona || 'You are a helpful, concise WhatsApp assistant. Keep answers short and clear.'
     const r = await http.post('https://ch.at/v1/chat/completions', {
