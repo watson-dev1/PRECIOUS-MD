@@ -62,10 +62,11 @@ let handler = async (m, { waClient, command, args }) => {
     }
 
     // .statusmenu — current status settings with buttons
-    const { sendButtons, quickReply } = await import('../../lib/buttons.js')
+    const { sendButtons, quickReply } = await import('../lib/buttons.js')
     return sendButtons(waClient, m, {
         title: '📱 STATUS AUTOMATION',
         body:
+            `👁️ View: *${getFeature('autoStatusView', global.AUTO_STATUS_VIEW === true) ? 'ON' : 'OFF'}* | 💚 React: *${getFeature('autoStatusReact', global.AUTO_STATUS_REACT === true) ? 'ON' : 'OFF'}*\n` +
             `💾 Auto save: *${getFeature('autoSaveStatus') ? 'ON' : 'OFF'}*\n🗑️ Anti-delete: *${getFeature('antiDeleteStatus') ? 'ON' : 'OFF'}*\n` +
             `🚫 Ignored: *${getFeature('statusIgnore', []).length}* | 🎯 Only: *${getFeature('statusOnly', []).length}*`,
         buttons: [
