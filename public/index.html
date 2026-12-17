@@ -525,6 +525,38 @@ footer {color:#8c9ab3}
   *,*:before,*:after {scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* ===== Auth screens (login / first-run setup) ===== */
+.login-screen {overflow:auto;overflow-x:hidden}
+.auth-orb {position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none;animation:authFloat 14s ease-in-out infinite alternate}
+.auth-orb.o1 {width:340px;height:340px;left:8%;top:6%;background:#3fd9bd55}
+.auth-orb.o2 {width:380px;height:380px;right:6%;bottom:4%;background:#8a6df055;animation-delay:-6s}
+@keyframes authFloat {to {transform:translate(40px,-30px) scale(1.12)}}
+.auth-card {position:relative;max-width:430px;padding:34px 30px 26px;text-align:left;animation:authIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes authIn {from {opacity:0;transform:translateY(16px) scale(.98)}}
+.auth-card .login-logo {margin-bottom:16px}
+.auth-card h2,.auth-card .sub,.auth-card>p {text-align:center}
+.auth-card h2 {text-wrap:balance}
+.auth-card .sub {font-size:11px;letter-spacing:.22em;color:var(--muted);margin:4px 0 14px}
+.auth-chip {display:flex;width:max-content;max-width:100%;align-items:center;gap:8px;margin:0 auto 14px;padding:5px 12px;border:1px solid #ffffff1f;border-radius:99px;background:#ffffff0a;font-size:11.5px;color:var(--muted)}
+.auth-chip i {width:8px;height:8px;border-radius:50%;background:#7b8190}
+.auth-chip.on i {background:#4be3a1;box-shadow:0 0 0 4px #4be3a122}
+.auth-chip.off i {background:#ff6b6b;box-shadow:0 0 0 4px #ff6b6b22}
+.auth-field {display:block;margin-top:14px}
+.auth-field>span {display:block;margin:0 0 6px 2px;font-size:11.5px;letter-spacing:.04em;color:var(--muted)}
+.auth-field input {width:100%;min-height:46px;padding:0 14px;border-radius:13px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.auth-field input:focus {outline:none;border-color:#6be8d2;box-shadow:0 0 0 4px #6be8d226}
+.auth-field .password-box {margin-top:0}
+.strength {height:6px;margin-top:12px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.strength div {height:100%;width:0;border-radius:9px;background:#ff6b6b;transition:width .25s,background .25s}
+.auth-hint {display:block;margin-top:7px;color:var(--muted);font-size:11.5px;min-height:16px}
+.auth-caps {margin-top:10px;font-size:12px;color:#f3c969}
+.auth-card .login-button {margin-top:18px;border-radius:13px}
+.auth-card .login-button:disabled {opacity:.65;cursor:not-allowed}
+.auth-card .login-error {text-align:center}
+.auth-card .login-footer {text-align:center;margin-top:16px}
+@media(max-width:480px) {.auth-card {padding:28px 20px 22px}.auth-orb {opacity:.35}}
+@media(prefers-reduced-motion:reduce) {.auth-orb,.auth-card {animation:none}}
 </style>
 </head>
 
@@ -532,16 +564,28 @@ footer {color:#8c9ab3}
 
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen">
-  <div class="login-card">
+  <div class="auth-orb o1"></div><div class="auth-orb o2"></div>
+  <div class="login-card auth-card">
     <div class="login-logo">✦</div>
-    <h2>PRECIOUS-MD</h2>
+    <h2 id="authTitle">PRECIOUS-MD</h2>
     <div class="sub">SECURE CONTROL CENTER</div>
-    <p>Enter your dashboard password to access your WhatsApp bot management panel.</p>
-    <form id="loginForm">
-      <div class="password-box">
-        <input id="dashboardPassword" type="password" placeholder="Enter dashboard password" autocomplete="current-password" required>
-        <button type="button" class="btn" id="togglePassword">Show</button>
+    <div class="auth-chip" id="authChip" aria-live="polite"><i></i><span>Checking bot…</span></div>
+    <p id="authIntro">Enter your dashboard password to access your WhatsApp bot management panel.</p>
+    <form id="loginForm" novalidate>
+      <label class="auth-field"><span id="pwLabel">Password</span>
+        <div class="password-box">
+          <input id="dashboardPassword" type="password" placeholder="Enter dashboard password" autocomplete="current-password" required>
+          <button type="button" class="btn" id="togglePassword" aria-label="Show or hide password">Show</button>
+        </div>
+      </label>
+      <div id="setupFields" class="hidden">
+        <label class="auth-field"><span>Confirm password</span>
+          <input id="confirmPassword" type="password" placeholder="Repeat your password" autocomplete="new-password">
+        </label>
+        <div class="strength" aria-hidden="true"><div id="strengthBar"></div></div>
+        <small id="strengthText" class="auth-hint">Use at least 6 characters. 10+ with mixed types is much safer.</small>
       </div>
+      <div class="auth-caps hidden" id="capsWarn">⇪ Caps Lock is on</div>
       <button class="btn gold-btn login-button" id="loginButton" type="submit">UNLOCK DASHBOARD</button>
       <div class="login-error" id="loginError" role="alert"></div>
     </form>
@@ -1022,6 +1066,7 @@ async function unlockDashboard(password) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success || !result.token) {
+      window.__lastAuth = result;
       $('loginError').textContent = result.error || 'Dashboard login failed.';
       $('dashboardPassword').value = '';
       $('dashboardPassword').focus();
@@ -1057,15 +1102,91 @@ async function lockDashboard() {
   $('loginError').textContent = '';
   $('dashboardPassword').focus();
 }
+let authMode = 'login', authBusy = false, lockTimer = null;
+const authLabel = () => authMode === 'setup' ? 'CREATE PASSWORD & ENTER' : 'UNLOCK DASHBOARD';
+function setAuthMode(mode, envOverride) {
+  authMode = mode;
+  const setup = mode === 'setup';
+  $('setupFields').classList.toggle('hidden', !setup);
+  $('authTitle').textContent = setup ? 'Set up PRECIOUS-MD' : 'PRECIOUS-MD';
+  $('authIntro').textContent = setup
+    ? 'First time here. Create a password to protect your dashboard. You will use it every time you sign in.'
+    : (envOverride ? 'Sign in with the PANEL_PASSWORD set on your host.' : 'Enter your dashboard password to access your WhatsApp bot management panel.');
+  $('pwLabel').textContent = setup ? 'New password' : 'Password';
+  $('dashboardPassword').placeholder = setup ? 'Choose a password' : 'Enter dashboard password';
+  $('dashboardPassword').autocomplete = setup ? 'new-password' : 'current-password';
+  if (!authBusy) $('loginButton').textContent = authLabel();
+}
+function scorePassword(pw) {
+  let n = 0;
+  if (pw.length >= 6) n++; if (pw.length >= 10) n++; if (pw.length >= 14) n++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) n++;
+  if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) n++;
+  return Math.min(n, 5);
+}
+function updateStrength() {
+  const pw = $('dashboardPassword').value, score = pw ? scorePassword(pw) : 0;
+  const names = ['', 'Too weak', 'Weak', 'Okay', 'Strong', 'Excellent'], colors = ['#ff6b6b', '#ff6b6b', '#ff9f5b', '#f3c969', '#6be8a8', '#4be3a1'];
+  $('strengthBar').style.width = (score * 20) + '%';
+  $('strengthBar').style.background = colors[score];
+  $('strengthText').textContent = pw ? `Strength: ${names[score]}` : 'Use at least 6 characters. 10+ with mixed types is much safer.';
+}
+function startLockout(seconds) {
+  clearInterval(lockTimer);
+  let left = Math.ceil(seconds);
+  $('loginButton').disabled = true;
+  const tick = () => {
+    if (left <= 0) { clearInterval(lockTimer); $('loginButton').disabled = false; $('loginButton').textContent = authLabel(); $('loginError').textContent = ''; return; }
+    $('loginButton').textContent = `TRY AGAIN IN ${left}s`; left--;
+  };
+  tick(); lockTimer = setInterval(tick, 1000);
+}
+async function refreshAuthChip() {
+  try {
+    const d = await (await fetch('/api/status', { cache: 'no-store' })).json();
+    const chip = $('authChip'); chip.className = 'auth-chip ' + (d.connected ? 'on' : 'off');
+    chip.querySelector('span').textContent = `Bot ${d.status || (d.connected ? 'Online' : 'Offline')}`;
+  } catch { const chip = $('authChip'); chip.className = 'auth-chip off'; chip.querySelector('span').textContent = 'Server unreachable'; }
+}
+async function initAuth() {
+  try {
+    const d = await (await fetch('/api/auth/status', { cache: 'no-store' })).json();
+    setAuthMode(d.configured ? 'login' : 'setup', d.envOverride);
+  } catch { setAuthMode('login'); }
+  refreshAuthChip();
+  setInterval(() => { if (!isAuthenticated) refreshAuthChip(); }, 15000);
+  $('dashboardPassword').focus();
+}
+$('dashboardPassword').addEventListener('input', () => { if (authMode === 'setup') updateStrength(); });
+['dashboardPassword', 'confirmPassword'].forEach(id => $(id).addEventListener('keyup', e => $('capsWarn').classList.toggle('hidden', !(e.getModifierState && e.getModifierState('CapsLock')))));
 $('loginForm').addEventListener('submit', async event => {
   event.preventDefault();
+  if (authBusy) return;
   const password = $('dashboardPassword').value;
-  if (!password) { $('loginError').textContent = 'Please enter your password.'; return; }
+  const err = text => { $('loginError').textContent = text; };
+  if (!password) return err('Please enter your password.');
+  if (authMode === 'setup') {
+    if (password.length < 6) return err('Password must contain at least 6 characters.');
+    if (password !== $('confirmPassword').value) return err('Passwords do not match.');
+  }
+  authBusy = true; window.__lastAuth = null; err('');
   $('loginButton').disabled = true;
-  $('loginButton').textContent = 'VERIFYING...';
-  try { await unlockDashboard(password); }
-  finally { $('loginButton').disabled = false; $('loginButton').textContent = 'UNLOCK DASHBOARD'; }
+  $('loginButton').textContent = authMode === 'setup' ? 'CREATING...' : 'VERIFYING...';
+  try {
+    if (authMode === 'setup') {
+      const r = await fetch('/api/auth/setup', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ password, confirmPassword: $('confirmPassword').value }), cache:'no-store' });
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) { err(body.error || 'Could not create the password.'); if (r.status === 409) setAuthMode('login'); return; }
+      authMode = 'login';
+    }
+    const ok = await unlockDashboard(password);
+    if (ok) { $('confirmPassword').value = ''; $('strengthBar').style.width = '0'; }
+    else if (window.__lastAuth?.retryAfter) { authBusy = false; startLockout(window.__lastAuth.retryAfter); return; }
+  } finally {
+    if (authBusy) { authBusy = false; $('loginButton').disabled = false; $('loginButton').textContent = authLabel(); }
+  }
 });
+initAuth();
 $('togglePassword').addEventListener('click', () => {
   const input = $('dashboardPassword');
   const visible = input.type === 'text';
